@@ -51,3 +51,17 @@ void libera_Grafo(Grafo* gr){
     free(gr);
 }
 
+int insereAresta(Grafo* gr, int orig, int dest, int eh_digrafo, float peso){
+    if(gr == NULL) return 0;
+    if(orig < 0 || orig >= gr->nro_vert) return 0;
+    if(dest < 0 || dest >= gr->nro_vert) return 0;
+    if(gr->grau[orig] == gr->grau_max) return 0;
+    gr->arestas[orig][gr->grau[orig]] = dest;
+    if(gr->eh_ponderado)
+        gr->pesos[orig][gr->grau[orig]] = peso;
+    gr->grau[orig]++;
+    if(eh_digrafo == 0)
+        insereAresta(gr, dest, orig, 1, peso);
+    return 1;
+}
+
