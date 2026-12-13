@@ -65,3 +65,20 @@ int insereAresta(Grafo* gr, int orig, int dest, int eh_digrafo, float peso){
     return 1;
 }
 
+int removeAresta(Grafo* gr, int orig, int dest, int eh_digrafo){
+    if(gr == NULL) return 0;
+    if(orig < 0 || orig >= gr->nro_vert) return 0;
+    if(dest < 0 || dest >= gr->nro_vert) return 0;
+    int i = 0;
+    while(i < gr->grau[orig] && gr->arestas[orig][i] != dest)
+        i++;
+    if(i == gr->grau[orig]) return 0;
+    gr->grau[orig]--;
+    gr->arestas[orig][i] = gr->arestas[orig][gr->grau[orig]];
+    if(gr->eh_ponderado)
+        gr->pesos[orig][i] = gr->pesos[orig][gr->grau[orig]];
+    if(eh_digrafo == 0)
+        removeAresta(gr, dest, orig, 1);
+    return 1;
+}
+
