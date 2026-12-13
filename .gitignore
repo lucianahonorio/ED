@@ -1,0 +1,6 @@
+dijkstra
+dijkstra_mapa
+*.exe
+mapa/passos.txt
+mapa/entrada_atual.txt
+mapa/saida_tmp.txt
