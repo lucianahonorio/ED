@@ -1,0 +1,12 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "compilar para o mapa",
+      "type": "shell",
+      "command": "gcc -g -Wall -std=c99 -DMAPA -o dijkstra_mapa main.c Grafo.c caderninho.c",
+      "group": "build",
+      "problemMatcher": ["$gcc"]
+    }
+  ]
+}
