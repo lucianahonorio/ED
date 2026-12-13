@@ -2,6 +2,7 @@
    #PASSO <linha> <acao> <cidade> | dist... | ant... | visitado...
    Distancia >= 1000000 (o INF do Grafo.c) sai como "inf". */
 #include <stdio.h>
+#include <stdlib.h>
 #include "caderninho.h"
 
 void mostra_caderninho(int linha, const char *acao, int cidade,
@@ -19,4 +20,15 @@ void mostra_caderninho(int linha, const char *acao, int cidade,
     for(c = 0; c < n; c++) printf(" %d", visitado[c] ? 1 : 0);
     printf("\n");
     fflush(stdout);
+}
+
+FILE *caderninho_arquivo(void){
+    static FILE *arq = NULL;
+    static int tentou = 0;
+    if(!tentou){
+        tentou = 1;
+        if(getenv("CADERNINHO_SEM_ARQUIVO") == NULL)
+            arq = fopen("mapa/passos_debug.txt", "w");
+    }
+    return arq;
 }
