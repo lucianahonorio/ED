@@ -1,0 +1,38 @@
+/* TAD Grafo (lista de adjacencia em vetores).
+   cria_Grafo, libera_Grafo, insereAresta e removeAresta reaproveitados
+   da Aula 12 (Prof. Daniel Faustino) / Backes. menorCaminho_Grafo: autoria da aluna. */
+#include <stdlib.h>
+#include <stdbool.h>
+#include "Grafo.h"
+
+#define INF 1000000
+
+struct grafo {
+    int eh_ponderado;
+    int nro_vert;
+    int grau_max;
+    int **arestas;
+    float **pesos;
+    int *grau;
+};
+
+Grafo* cria_Grafo(int nro_vert, int grau_max, int eh_ponderado){
+    Grafo *gr = (Grafo*) malloc(sizeof(struct grafo));
+    if(gr == NULL) return NULL;
+    int i;
+    gr->nro_vert = nro_vert;
+    gr->grau_max = grau_max;
+    gr->eh_ponderado = (eh_ponderado != 0) ? 1 : 0;
+    gr->grau = (int*) calloc(nro_vert, sizeof(int));
+    gr->arestas = (int**) malloc(nro_vert * sizeof(int*));
+    for(i = 0; i < nro_vert; i++)
+        gr->arestas[i] = (int*) malloc(grau_max * sizeof(int));
+    gr->pesos = NULL;
+    if(gr->eh_ponderado){
+        gr->pesos = (float**) malloc(nro_vert * sizeof(float*));
+        for(i = 0; i < nro_vert; i++)
+            gr->pesos[i] = (float*) malloc(grau_max * sizeof(float));
+    }
+    return gr;
+}
+
