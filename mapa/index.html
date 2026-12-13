@@ -78,7 +78,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Nunito,system
 .grafo .km-plate rect{fill:#fff;stroke:#5b4f73}.grafo .km-plate text{fill:#2b2140}
 .vnum{font:900 24px Nunito,sans-serif}
 #leg{display:none}.grafo #leg{display:flex}
-.placa{position:absolute;left:18px;top:18px;background:var(--sign);color:#fff;border:4px solid #fff;outline:3px solid var(--sign);border-radius:16px;padding:10px 14px 8px;min-width:270px;box-shadow:0 10px 24px #2b214033;font:800 clamp(16px,1.35vw,22px)/1.3 Nunito,sans-serif;transition:opacity .3s}
+.placa{position:absolute;left:14px;top:14px;background:var(--sign);color:#fff;border:4px solid #fff;outline:3px solid var(--sign);border-radius:14px;padding:7px 10px 6px;min-width:200px;box-shadow:0 10px 24px #2b214033;font:800 clamp(13px,1.05vw,17px)/1.3 Nunito,sans-serif;transition:opacity .3s}
 .placa .h{font-size:.7em;letter-spacing:.08em;color:#bff5d4;font-weight:900;margin-bottom:4px}
 .placa .r{display:flex;justify-content:space-between;gap:24px;padding:3px 8px;border-radius:9px}
 .placa .r.on{background:#ffffff38}
@@ -312,14 +312,14 @@ function roadPath(i){const [u,v]=G.E[i],[x1,y1]=G.pos[u],[x2,y2]=G.pos[v];if(gra
 function drawStatic(){
  $('mapwrap').classList.toggle('grafo',grafo);$('gbtn').textContent=grafo?'🗺️ Mapa':'🕸️ Grafo';
  let bg='';
- for(let x=-600;x<=1600;x+=50)bg+=`<line x1="${x}" y1="-500" x2="${x-110}" y2="1300" stroke="var(--grid)" stroke-width="2"/>`;
- for(let y=-500;y<=1300;y+=50)bg+=`<line x1="-600" y1="${y}" x2="1600" y2="${y+60}" stroke="var(--grid)" stroke-width="2"/>`;
- bg+=`<path d="M-600 430 L0 440 C180 450 330 420 470 470 S760 560 905 570" fill="none" stroke="#c9b8d8" stroke-width="3" stroke-dasharray="3 9"/>
+ for(let x=-2000;x<=1600;x+=50)bg+=`<line x1="${x}" y1="-500" x2="${x-110}" y2="1300" stroke="var(--grid)" stroke-width="2"/>`;
+ for(let y=-500;y<=1300;y+=50)bg+=`<line x1="-2200" y1="${y}" x2="1600" y2="${y+60}" stroke="var(--grid)" stroke-width="2"/>`;
+ bg+=`<path d="M-2200 420 L0 440 C180 450 330 420 470 470 S760 560 905 570" fill="none" stroke="#c9b8d8" stroke-width="3" stroke-dasharray="3 9"/>
  <text x="40" y="420" font-weight="900" font-size="22" fill="#b6a5c7">PB</text><text x="40" y="478" font-weight="900" font-size="22" fill="#b6a5c7">PE</text>
  <path d="M520 560 q60 -40 120 -10 q40 30 -10 60 q-70 30 -110 -10z" fill="var(--park)"/><path d="M60 140 q80 -50 150 0 q30 40 -30 70 q-90 20 -120 -70z" fill="var(--park)"/>
  <path d="M330 880 q50 -30 110 0 q20 30 -40 45 q-60 5 -70 -45z" fill="var(--park)"/><path d="M560 90 q40 -30 90 -5 q20 30 -30 40 q-50 5 -60 -35z" fill="var(--park)"/>
- <path d="M930 -500 L915 0 C890 150 935 260 905 400 S940 640 895 800 L880 1300 L1700 1300 L1700 -500z" fill="var(--water)"/><path d="M930 -500 L915 0 C890 150 935 260 905 400 S940 640 895 800 L880 1300 L1700 1300 L1700 -500z" fill="url(#waves)"/>
- <text x="965" y="640" font-weight="900" font-size="20" fill="#5aa9cf" transform="rotate(-90 965 640)">Oceano Atlântico 🐠</text>`;
+ <path d="M930 -500 L915 0 C890 150 935 260 905 400 S940 640 895 800 L880 1300 L3000 1300 L3000 -500z" fill="var(--water)"/><path d="M930 -500 L915 0 C890 150 935 260 905 400 S940 640 895 800 L880 1300 L3000 1300 L3000 -500z" fill="url(#waves)"/>
+ <text x="962" y="560" font-weight="900" font-size="20" fill="#5aa9cf" transform="rotate(-90 962 560)">Oceano Atlântico 🐠</text>`;
  const trees=[[110,300],[350,230],[700,400],[470,650],[90,600],[770,650],[600,300],[400,780],[860,330],[560,930]];
  trees.forEach(([x,y])=>bg+=`<circle cx="${x}" cy="${y}" r="11" fill="#9ed99a"/><circle cx="${x+12}" cy="${y+4}" r="8" fill="#b6e6b0"/>`);
  $('bg').innerHTML=grafo?'':bg;
@@ -337,8 +337,17 @@ function signFor(s){
   const ar=G.pos[w][0]<x-20?'←':G.pos[w][0]>x+20?'→':(G.pos[w][1]<y?'↑':'↓');
   return `<div class="r ${i===s.look?'on':''} ${s.v[w]?'ok':''}"><span>${ar} ${esc(nm(w))}${s.v[w]?' ✅':''}</span><span>${km} km</span></div>`}).join('');
 }
+function fitView(){
+ const svg=$('map'),w=svg.clientWidth,h=svg.clientHeight;if(!w||!h||!G)return;
+ const xs=G.pos.map(p=>p[0]),ys=G.pos.map(p=>p[1]),pad=110;
+ let x0=Math.min(...xs)-pad,x1=Math.max(...xs)+pad,y0=Math.min(...ys)-pad-60,y1=Math.max(...ys)+pad;
+ if(!grafo)x1=Math.max(x1,990);
+ const a=w/h;let vw=x1-x0,vh=y1-y0;
+ if(vw/vh<a){const nw=vh*a,ex=nw-vw,dir=ex*.85;x0-=dir;vw=nw}else{const nh=vw/a;y0-=(nh-vh)/2;vh=nh}
+ svg.setAttribute('viewBox',`${x0} ${y0} ${vw} ${vh}`)}
+addEventListener('resize',()=>fitView());
 function draw(animate){
- const s=steps[k];if(!s)return;
+ const s=steps[k];if(!s)return;fitView();
  const routeE=new Set();for(let i=1;i<s.route.length;i++)routeE.add(edgeIdx(s.route[i-1],s.route[i]));
  const treeE=new Set();if(!s.final)s.a.forEach((p,c)=>{if(p>=0&&s.v[c])treeE.add(edgeIdx(p,c))});
  G.E.forEach((_,i)=>{const el=$('rd'+i);if(el)el.setAttribute('class','road '+(routeE.has(i)?'route':i===s.look?'look':treeE.has(i)?'tree':''))});
