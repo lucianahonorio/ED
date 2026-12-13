@@ -90,8 +90,16 @@ if __name__ == "__main__":
         sys.exit("Nao achei o gcc. Instale (ou rode no terminal onde voce compila) e tente de novo.")
     threading.Thread(target=vigia, daemon=True).start()
     handler = functools.partial(Silencioso, directory=PASTA)
-    servidor = http.server.ThreadingHTTPServer(("127.0.0.1", PORTA), handler)
-    url = "http://localhost:%d/mapa/" % PORTA
+    servidor = None
+    for porta in range(PORTA, PORTA + 20):  # se a 8000 estiver ocupada, tenta a proxima
+        try:
+            servidor = http.server.ThreadingHTTPServer(("127.0.0.1", porta), handler)
+            break
+        except OSError:
+            continue
+    if servidor is None:
+        sys.exit("Todas as portas de %d a %d estao ocupadas. Feche o outro ao_vivo.py (Ctrl+C) e tente de novo." % (PORTA, PORTA + 19))
+    url = "http://localhost:%d/mapa/" % porta
     print("Mapa ao vivo em", url, " (Ctrl+C para parar)")
     try:
         webbrowser.open(url)
