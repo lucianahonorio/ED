@@ -47,7 +47,8 @@ def roda():
         return
     saida_tmp = os.path.join(MAPA, "saida_tmp.txt")
     with open(ENTRADA, encoding="utf-8") as f, open(saida_tmp, "wb") as out:
-        proc = subprocess.Popen([EXE], stdin=f, stdout=out, stderr=subprocess.DEVNULL)
+        env = dict(os.environ, CADERNINHO_SEM_ARQUIVO="1")  # nao mexe no arquivo do depurador
+        proc = subprocess.Popen([EXE], stdin=f, stdout=out, stderr=subprocess.DEVNULL, env=env, cwd=PASTA)
         try:
             codigo = proc.wait(timeout=3)
             aviso = "" if codigo == 0 else "\n#ERRO o programa terminou com codigo %d (acesso fora do vetor?)\n" % codigo
