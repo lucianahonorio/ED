@@ -4,3 +4,4 @@ dijkstra_mapa
 mapa/passos.txt
 mapa/entrada_atual.txt
 mapa/saida_tmp.txt
+mapa/passos_debug.txt
