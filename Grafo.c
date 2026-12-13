@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <stdbool.h>
 #include "Grafo.h"
+#include "caderninho.h"
 
 #define INF 1000000
 
@@ -95,6 +96,7 @@ void menorCaminho_Grafo(Grafo *gr, int origem, int *veio, float *km){
     }
 
     km[origem] = 0;
+    CADERNINHO("inicio", origem, km, veio, ok);
 
     for(int parada = 0; parada < gr->nro_vert; parada++){
         int perto = -1;
@@ -105,7 +107,10 @@ void menorCaminho_Grafo(Grafo *gr, int origem, int *veio, float *km){
             }
         }
 
+        CADERNINHO("escolhe", perto, km, veio, ok);
+
         ok[perto] = true;
+        CADERNINHO("confirma", perto, km, veio, ok);
 
         for(int p = 0; p < gr->grau[perto]; p++){
             
@@ -116,6 +121,7 @@ void menorCaminho_Grafo(Grafo *gr, int origem, int *veio, float *km){
                 
                 km[viz] = km[perto] + estrada;
                 veio[viz] = perto;
+                CADERNINHO("troca", viz, km, veio, ok);
             }
         }
     }
