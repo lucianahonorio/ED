@@ -27,8 +27,22 @@ int main(void){
     float *dist = malloc(n * sizeof(float));
     menorCaminho_Grafo(gr, inicio, ant, dist);
 
-    /* PROXIMO PASSO (com a Luciana): mostrar distancia e caminho de cada cidade,
-       lendo o vetor ant de tras pra frente */
+    for(int v = 0; v < n; v++){
+        printf("%s: %g km | ", nome[v], dist[v]);
+
+        int rota[n];
+        int tam = 0;
+        for(int c = v; c != -1; c = ant[c]){
+            rota[tam] = c;
+            tam++;
+        }
+
+        for(int k = tam - 1; k >= 0; k--){
+            printf("%s", nome[rota[k]]);
+            if(k > 0) printf(" -> ");
+        }
+        printf("\n");
+    }
 
     free(ant);
     free(dist);
