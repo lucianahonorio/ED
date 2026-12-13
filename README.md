@@ -109,17 +109,16 @@ gcc -Wall -std=c99 -DMAPA -o dijkstra_mapa main.c Grafo.c caderninho.c
 
 Depois, no mapa: ⚙️ → abrir `passos.txt`, `Grafo.c` e `exemplo.txt`.
 
-## Origem do código
+## Autoria
 
-- `cria_Grafo`, `libera_Grafo`, `insereAresta` e `removeAresta` (`Grafo.h` e
-  `Grafo.c`) foram reaproveitados da Aula 12 do Prof. Daniel Faustino
-  (repositório `exemplosed1`), baseados no TAD grafo do livro *Estrutura de
-  Dados Descomplicada*, de André Backes.
-- A função `menorCaminho_Grafo` (Dijkstra) e a impressão dos caminhos no
-  `main.c` foram escritas por mim.
-- O mapa animado (`mapa/`, `caderninho.*`, `ao_vivo.py`) é só apoio visual para
-  o vídeo e não faz parte do algoritmo. A página HTML do mapa (`mapa/index.html`)
-  foi feita com ajuda de IA (Claude).
+- **TAD Grafo** (`Grafo.h` e as funções `cria_Grafo`, `libera_Grafo`,
+  `insereAresta` e `removeAresta` em `Grafo.c`): adaptado da Aula 12 do
+  Prof. Daniel Faustino (repositório `exemplosed1`), baseado no livro
+  *Estrutura de Dados Descomplicada*, de André Backes.
+- **`menorCaminho_Grafo` (o Dijkstra)**: escrita por mim.
+- **Com ajuda de IA (Claude)**: a página HTML que mostra o mapa e o caderninho
+  no vídeo (`mapa/index.html`). Ela só desenha os passos para a
+  apresentação e não faz parte do algoritmo.
 
 ## Referências
 
