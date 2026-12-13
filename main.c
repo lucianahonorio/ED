@@ -25,9 +25,16 @@ int main(void){
 
     int *ant = malloc(n * sizeof(int));
     float *dist = malloc(n * sizeof(float));
+    
     menorCaminho_Grafo(gr, inicio, ant, dist);
 
     for(int v = 0; v < n; v++){
+
+        if(dist[v] >= 1000000){
+            printf("%s: sem caminho\n", nome[v]);
+            continue;
+        }
+
         printf("%s: %g km | ", nome[v], dist[v]);
 
         int rota[n];
