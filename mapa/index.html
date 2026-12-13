@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A rota da Luciana: Dijkstra no mapa</title>
+<meta name="claude:search" content="Tela de gravação do vídeo sobre o algoritmo de Dijkstra em estilo de aplicativo de GPS fofinho: metade código C, metade mapa com carrinho rosa indo de Condado ao CI da UFPB, placas de estrada verdes, caderninho com distâncias e espaço para a câmera. Lê a saída do programa em C e anima cada passo, com modo ao vivo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Patrick+Hand&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;
+ --bg:#fff4f8;--ink:#2b2140;--soft:#7c6f8f;--card:#ffffff;--line:#f1dbe6;
+ --land:#fbf6ec;--grid:#efe6d6;--park:#cdeccb;--water:#bfe6f7;--road:#e3dbe9;--casing:#ffffff;
+ --pink:#ff5fa2;--pink2:#ffb3d1;--blue:#33b5ff;--green:#1aa260;--sign:#0f7a43;--purple:#8a5cf6;--amber:#ffb020;
+ --code-bg:#2a2140;--code-ink:#efe7ff;--code-soft:#9c8fb8}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Nunito,system-ui,sans-serif;overflow:hidden}
+.app{height:100vh;display:grid;grid-template-columns:minmax(0,42fr) minmax(0,58fr);gap:14px;padding:14px}
+@media(max-width:900px){body{overflow:auto}.app{height:auto;grid-template-columns:minmax(0,1fr)}.mapwrap{height:80vh}}
+/* ---------- coluna esquerda ---------- */
+.left{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:14px;min-height:0}
+.editor{background:var(--code-bg);border-radius:22px;display:flex;flex-direction:column;min-height:0;overflow:hidden;box-shadow:0 10px 30px #2b214022}
+.tabs{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#211a35;color:var(--code-soft);font:700 14px 'JetBrains Mono',monospace}
+.dots{display:flex;gap:6px}.dots i{width:12px;height:12px;border-radius:50%;background:#ff6b8b}.dots i:nth-child(2){background:#ffc93c}.dots i:nth-child(3){background:#4cd18b}
+.tab{background:var(--code-bg);color:var(--code-ink);padding:4px 12px;border-radius:10px 10px 0 0}
+.pill{margin-left:auto;font:800 13px Nunito,sans-serif;padding:3px 10px;border-radius:999px;background:#3b2f5a;color:#fff;white-space:nowrap}
+.pill.live{background:#1aa260}.pill.err{background:#e2445c}.pill.file{background:#8a5cf6}
+.code{flex:1;overflow:auto;padding:10px 0 14px;font:500 clamp(12px,1.05vw,16px)/1.65 'JetBrains Mono',ui-monospace,monospace;color:var(--code-ink);scroll-behavior:smooth}
+.code .ln{display:flex;white-space:pre;padding:0 14px 0 0;border-left:4px solid transparent;transition:background .25s}
+.code .no{width:3.2em;flex:none;text-align:right;padding-right:1em;color:#6d6190;user-select:none}
+.code .ln.on{background:#ff5fa233;border-left-color:var(--pink)}
+.code .ln.call{opacity:.5}
+.code .ln.dim{opacity:.38}
+.code .kw{color:#ff8fc4}.code .ty{color:#7fd6ff}.code .nu{color:#ffd479}.code .co{color:#8f84ad;font-style:italic}.code .st{color:#a6e98f}
+.hint{padding:0 18px 12px;color:var(--code-soft);font-size:14px}
+.term{background:#171226;color:#d9ffe1;font:500 clamp(11px,.95vw,14px)/1.5 'JetBrains Mono',monospace;padding:10px 14px;max-height:30%;overflow:auto;white-space:pre-wrap;border-top:2px solid #3b2f5a}
+.term b{color:#ff8fc4}
+.term .e{color:#ff9aa8}
+.note{background:#fffdf6;border-radius:18px;padding:12px 16px 14px 46px;position:relative;box-shadow:0 8px 24px #2b214018;
+ background-image:repeating-linear-gradient(#fffdf6 0 33px,#d9e8ff 33px 34px);font-family:'Patrick Hand',Nunito,sans-serif}
+.note:before{content:"";position:absolute;left:32px;top:0;bottom:0;width:2px;background:#ff9cc4}
+.note h2{margin:0 0 2px;font:400 24px 'Patrick Hand',sans-serif;color:var(--pink)}
+.note table{width:100%;border-collapse:collapse;font-size:clamp(17px,1.35vw,22px);line-height:34px}
+.note th{font-weight:400;color:var(--soft);text-align:left;font-size:.85em}
+.note td{padding:0 4px;transition:background .3s}
+.note tr.chg td{background:#ffe08a88}
+.note tr.now td:first-child{color:var(--blue)}
+.note td.n{font-variant-numeric:tabular-nums}
+/* ---------- mapa ---------- */
+.mapwrap{position:relative;border-radius:26px;overflow:hidden;background:var(--land);box-shadow:0 10px 30px #2b214022;min-height:0}
+#map{position:absolute;inset:0;width:100%;height:100%}
+.road-casing{fill:none;stroke:var(--casing);stroke-width:30;stroke-linecap:round}
+.road{fill:none;stroke:var(--road);stroke-width:20;stroke-linecap:round;transition:stroke .3s}
+.road-dash{fill:none;stroke:#fff;stroke-width:2.5;stroke-dasharray:10 14;opacity:.9}
+.road.look{stroke:var(--blue)}
+.road.route{stroke:var(--pink)}
+.road.tree{stroke:#ffc6dd}
+.look-anim{fill:none;stroke:#fff;stroke-width:5;stroke-dasharray:4 22;stroke-linecap:round;animation:flow .8s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-26}}
+.city-pill{fill:#fff;stroke:#2b214022;stroke-width:1.5}
+.city-name{font:900 21px Nunito,sans-serif;fill:var(--ink)}
+.dist-b{font:900 18px Nunito,sans-serif;fill:#fff}
+.pulse{fill:none;stroke:var(--blue);stroke-width:5;animation:pulse 1.3s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pulse{from{opacity:.9;transform:scale(.7)}to{opacity:0;transform:scale(1.9)}}
+.km-plate rect{fill:var(--sign);stroke:#fff;stroke-width:2.5}
+.km-plate text{font:900 16px Nunito,sans-serif;fill:#fff}
+.grafo{background:#fffafd}
+.grafo .road-casing,.grafo .road-dash{display:none}
+.grafo .road{stroke:#5b4f73;stroke-width:6}
+.grafo .road.tree{stroke:#ff9cc6;stroke-width:9}.grafo .road.look{stroke:var(--blue);stroke-width:11}.grafo .road.route{stroke:var(--pink);stroke-width:12}
+.grafo .km-plate rect{fill:#fff;stroke:#5b4f73}.grafo .km-plate text{fill:#2b2140}
+.vnum{font:900 24px Nunito,sans-serif}
+#leg{display:none}.grafo #leg{display:flex}
+.placa{position:absolute;left:18px;top:150px;background:var(--sign);color:#fff;border:4px solid #fff;outline:3px solid var(--sign);border-radius:16px;padding:10px 14px 8px;min-width:270px;box-shadow:0 10px 24px #2b214033;font:800 clamp(16px,1.35vw,22px)/1.3 Nunito,sans-serif;transition:opacity .3s}
+.placa .h{font-size:.7em;letter-spacing:.08em;color:#bff5d4;font-weight:900;margin-bottom:4px}
+.placa .r{display:flex;justify-content:space-between;gap:24px;padding:3px 8px;border-radius:9px}
+.placa .r.on{background:#ffffff38}
+.placa .r.ok{opacity:.65}
+.placa:empty{opacity:0}
+.banner{position:absolute;left:18px;right:18px;top:18px;display:flex;align-items:center;gap:16px;padding:14px 20px;border-radius:22px;color:#fff;background:var(--pink);box-shadow:0 10px 24px #2b214033;transition:background .35s}
+.banner .ic{width:64px;height:64px;flex:none;border-radius:16px;background:#ffffff33;display:grid;place-items:center;font-size:38px}
+.banner .t{font:900 clamp(22px,2.3vw,36px)/1.1 Nunito,sans-serif}
+.banner .s{font:700 clamp(14px,1.2vw,19px)/1.3 Nunito,sans-serif;opacity:.95;margin-top:3px}
+.k-inicio{background:#8a5cf6}.k-escolhe{background:#2aa7f0}.k-confirma{background:#1aa260}.k-troca{background:#ff5fa2}.k-naotroca{background:#8d84a3}.k-olha{background:#2aa7f0}.k-fim{background:linear-gradient(90deg,#ff5fa2,#8a5cf6)}.k-erro{background:#e2445c}.k-info{background:#6b5d8a}
+.chips{position:absolute;left:18px;bottom:18px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.chip{background:#fff;border-radius:999px;padding:8px 16px;font:900 18px Nunito,sans-serif;box-shadow:0 6px 16px #2b214022;display:flex;gap:8px;align-items:center}
+.odo{font:700 22px 'JetBrains Mono',monospace;background:#2b2140;color:#ffd6e8;border-radius:8px;padding:0 8px;letter-spacing:.08em}
+.cam{position:absolute;right:18px;bottom:18px;width:clamp(150px,15vw,250px);aspect-ratio:1;border-radius:50%;border:6px solid #fff;outline:5px solid var(--pink);background:radial-gradient(circle at 50% 40%,#ffe3ef,#ffc2da);overflow:hidden;display:grid;place-items:center;text-align:center;color:#a0457a;font-weight:900;cursor:pointer;box-shadow:0 10px 24px #2b214033}
+.cam video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.cam span{padding:20px;font-size:15px}
+.ctl{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:6px;background:#ffffffee;padding:6px;border-radius:999px;box-shadow:0 8px 20px #2b214026;flex-wrap:wrap;justify-content:center;max-width:calc(100% - 2 * clamp(170px,17vw,280px))}
+button,select{font:800 15px Nunito,sans-serif;min-height:42px;min-width:42px;padding:0 10px;border-radius:999px;border:0;background:#f6e9f1;color:var(--ink);cursor:pointer}
+button.go{background:var(--pink);color:#fff}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+#src{max-width:140px}
+.rec .ctl,.rec .pill{display:none}
+.toast{position:absolute;left:50%;top:120px;transform:translateX(-50%);background:#2b2140;color:#fff;padding:8px 16px;border-radius:999px;font-weight:800;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.on{opacity:1}
+/* ---------- telas cheias (capa e ideia) ---------- */
+.over{position:fixed;inset:0;background:linear-gradient(135deg,#fff0f6,#f1ebff);display:none;place-items:center;z-index:5;padding:40px}
+.over.on{display:grid}
+.capa{text-align:center}
+.capa h1{font:900 clamp(40px,7vw,104px)/1 Nunito,sans-serif;margin:16px 0 8px;color:var(--ink)}
+.capa h1 em{font-style:normal;color:var(--pink)}
+.capa p{font-size:clamp(18px,2vw,30px);color:var(--soft);margin:6px 0;font-weight:800}
+.capa .tag{display:inline-block;background:var(--sign);color:#fff;border:4px solid #fff;outline:3px solid var(--sign);border-radius:14px;padding:8px 20px;font-weight:900;font-size:clamp(18px,2vw,28px);margin-top:18px}
+.ideia{max-width:1300px;width:100%}
+.ideia h2{font:900 clamp(30px,4vw,60px)/1.05 Nunito,sans-serif;margin:0 0 24px;text-align:center}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.card3{background:#fff;border-radius:26px;padding:26px;box-shadow:0 10px 30px #2b21401c;font-size:clamp(17px,1.6vw,24px);font-weight:700}
+.card3 b{display:block;font:900 clamp(24px,2.6vw,40px)/1.1 Nunito,sans-serif;margin:8px 0}
+.card3 .n{font:900 40px Nunito;width:64px;height:64px;border-radius:18px;display:grid;place-items:center;color:#fff}
+.why{margin-top:22px;text-align:center;font-size:clamp(17px,1.6vw,24px);font-weight:800;color:var(--soft)}
+.why b{color:var(--ink)}
+dialog{border:0;border-radius:24px;padding:22px;max-width:min(860px,94vw);width:100%;box-shadow:0 20px 60px #2b214055;color:var(--ink)}
+dialog::backdrop{background:#2b214066}
+dialog h3{margin:0 0 10px;font-size:22px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px 14px;margin:8px 0}
+.grid2 label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:800;font-size:14px}
+.grid2 input{width:76px;font:800 16px Nunito;padding:6px 8px;border-radius:10px;border:2px solid var(--line)}
+textarea{width:100%;height:140px;font:500 13px 'JetBrains Mono',monospace;border-radius:12px;border:2px solid var(--line);padding:8px}
+.fl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0 4px;font-weight:800}
+.small{font-size:13px;color:var(--soft)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+ <section class="left">
+  <div class="editor">
+   <div class="tabs"><span class="dots"><i></i><i></i><i></i></span><span class="tab" id="tabname">ideia.txt</span><span class="pill" id="status">DEMO</span></div>
+   <div class="code" id="code" aria-label="Código"></div>
+   <div class="term" id="term" aria-live="polite"></div>
+  </div>
+  <div class="note">
+   <h2>📒 caderninho da Luciana</h2>
+   <table><thead><tr><th>cidade</th><th>dist</th><th>ant</th><th>visitado</th></tr></thead><tbody id="tb"></tbody></table>
+  </div>
+ </section>
+ <section class="mapwrap" id="mapwrap">
+  <svg id="map" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Mapa com o carrinho rosa da Luciana">
+   <defs>
+    <linearGradient id="carg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8cc0"/><stop offset="1" stop-color="#ff4f97"/></linearGradient>
+    <pattern id="waves" width="60" height="24" patternUnits="userSpaceOnUse"><path d="M0 12 q15 -10 30 0 t30 0" fill="none" stroke="#fff" stroke-width="2.5" opacity=".7"/></pattern>
+    <g id="car">
+     <ellipse cx="0" cy="22" rx="38" ry="7" fill="#2b214030"/>
+     <path d="M-36 6 q0 -14 14 -16 l8 -14 q4 -6 12 -6 h18 q8 0 12 7 l9 14 q14 2 14 15 v6 q0 6 -6 6 h-75 q-6 0 -6 -6z" fill="url(#carg)" stroke="#d63a7e" stroke-width="2"/>
+     <path d="M-12 -12 l6 -12 q2 -3 6 -3 h7 v15z M11 -12 v-15 h6 q5 0 7 4 l6 11z" fill="#e8f7ff" stroke="#d63a7e" stroke-width="1.5"/>
+     <path d="M-24 -1 q-4 -6 1 -8 q3 -1 4 2 q1 -3 4 -2 q5 2 1 8 l-5 4z" fill="#fff"/>
+     <circle cx="36" cy="2" r="4" fill="#fff6b0"/>
+     <circle cx="-20" cy="16" r="9" fill="#2b2140"/><circle cx="-20" cy="16" r="3.5" fill="#ffd6e8"/>
+     <circle cx="22" cy="16" r="9" fill="#2b2140"/><circle cx="22" cy="16" r="3.5" fill="#ffd6e8"/>
+    </g>
+   </defs>
+   <g id="bg"></g><g id="roads"></g><g id="plates"></g><g id="cities"></g><g id="signs"></g>
+   <g id="carpos"><g id="carflip"><use href="#car"/></g><rect x="-11" y="2" width="22" height="10" rx="3" fill="#fff"/><text x="0" y="10.5" text-anchor="middle" font-size="8.5" font-weight="900" fill="#d63a7e" font-family="Nunito,sans-serif">LUCI</text></g>
+  </svg>
+  <div class="banner k-inicio" id="banner"><div class="ic" id="bic">🚗</div><div><div class="t" id="btitle"></div><div class="s" id="bsay"></div></div></div>
+  <div class="chip" id="leg" style="position:absolute;right:18px;top:150px">🕸️ vértice = cidade · aresta = estrada · peso = km</div><div class="placa" id="placa" aria-live="polite"></div><div class="toast" id="toast"></div>
+  <div class="chips"><div class="chip">🚗 hodômetro <span class="odo" id="odo">000</span> km</div><div class="chip" id="count"></div></div>
+  <div class="ctl" id="ctl">
+   <button id="back" aria-label="Passo anterior">◀</button>
+   <button id="play" class="go" aria-label="Tocar">▶ Tocar</button>
+   <button id="next" aria-label="Próximo passo">▶|</button>
+   <button id="reset" aria-label="Recomeçar">↺</button>
+   <select id="src" aria-label="De onde vêm os passos"><option value="demo">Demo</option><option value="prog">Meu programa</option></select>
+   <button id="cfg" aria-label="Ajustes">⚙️</button>
+   <button id="gbtn" aria-label="Ver como grafo (tecla G)">🕸️ Grafo</button>
+   <button id="rec" aria-label="Modo gravação (esconde os botões; H mostra de novo)">🎬</button>
+  </div>
+  <div class="cam" id="cam" title="Clique para ligar a câmera"><span>🎥<br>sua câmera aqui<br><small>(clique para ligar)</small></span></div>
+ </section>
+</div>
+
+<div class="over" id="capa" role="dialog" aria-label="Capa">
+ <div class="capa">
+  <svg viewBox="-60 -40 120 70" width="220" aria-hidden="true"><use href="#car"/></svg>
+  <h1>A rota da <em>Luciana</em></h1>
+  <p>de Condado/PE até o CI da UFPB</p>
+  <p>Algoritmo de Dijkstra · menor caminho</p>
+  <div class="tag">Estrutura de Dados I · Prof. Daniel Faustino</div>
+ </div>
+</div>
+<div class="over" id="ideia" role="dialog" aria-label="A ideia">
+ <div class="ideia">
+  <h2>A ideia em 3 passos<br><span style="color:var(--pink);font-size:.6em">repete uma vez para cada cidade</span></h2>
+  <div class="cards">
+   <div class="card3"><div class="n" style="background:#2aa7f0">1</div><b>Escolher</b>a cidade <u>ainda aberta</u> com o menor km no caderninho.</div>
+   <div class="card3"><div class="n" style="background:#1aa260">2</div><b>Confirmar ✅</b>esse km é definitivo: ninguém chega lá por menos.</div>
+   <div class="card3"><div class="n" style="background:#ff5fa2">3</div><b>Relaxar 🛣️</b>olhar as placas das vizinhas: se <i>km até aqui + km da placa</i> for menor que o anotado, troca o km e o "veio de".</div>
+  </div>
+  <p class="why">Por que funciona? Os km nunca são negativos. <b>Desviar por uma cidade mais longe nunca fica mais barato</b>,<br>então a mais perto do caderninho já tem o km certo.</p>
+ </div>
+</div>
+
+<dialog id="dlg">
+ <h3>⚙️ Ajustes</h3>
+ <div class="fl"><label for="orig">Origem</label><select id="orig"></select><label for="dest">Destino</label><select id="dest"></select><label for="speed">Velocidade</label><select id="speed"><option value="2600">devagar</option><option value="1800" selected>normal</option><option value="1100">rápida</option></select></div>
+ <div id="kmbox"><div class="fl">Km das estradas (modo Demo)</div><div class="grid2" id="edit"></div></div>
+ <div class="fl">Seu programa (sem o ao_vivo.py)</div>
+ <p class="small">Cole aqui ou abra os arquivos. A <b>saída</b> é o que o programa compilado com <code>-DMAPA</code> imprime (<code>./dijkstra_mapa &lt; exemplo.txt &gt; passos.txt</code>).</p>
+ <div class="fl">Código (Grafo.c) <input type="file" id="fcode" accept=".c,.txt"></div>
+ <textarea id="tcode" spellcheck="false"></textarea>
+ <div class="fl">Saída do programa (passos.txt) <input type="file" id="flog" accept=".txt"></div>
+ <textarea id="tlog" spellcheck="false"></textarea>
+ <div class="fl">Entrada (exemplo.txt) <input type="file" id="fin" accept=".txt"></div>
+ <textarea id="tin" spellcheck="false"></textarea>
+ <div class="fl"><button class="go" id="apply">Aplicar</button><button id="close">Fechar</button><span class="small">Teclas: ← → passos · espaço tocar · G grafo/mapa · H botões · C capa · I ideia</span></div>
+</dialog>
+
+<script>
+{
+const $=id=>document.getElementById(id), INF=Infinity, NS='http://www.w3.org/2000/svg';
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const KNOWN={condado:[200,750],goiana:[640,790],itambe:[230,500],pedras_de_fogo:[460,360],ci:[790,250]};
+const PRETTY={itambe:'Itambé',pedras_de_fogo:'Pedras de Fogo',ci:'CI · UFPB'};
+const DEFAULT_IN='5 6 0\nCondado Goiana Itambe Pedras_de_Fogo CI\n0 1 20\n0 2 15\n2 1 25\n2 3 5\n1 4 60\n3 4 55\n0\n';
+const PSEUDO=['// A ideia, em português (o código C entra aqui)','Parte A: caderninho em branco','  dist = ?, ant = -1, visitado = não','  dist[origem] = 0','Parte B: repete uma vez por cidade','  1. escolher a aberta mais perto','  2. confirmar ✅ (visitado = sim)','  3. olhar as placas das vizinhas','     se dist[aqui] + km < dist[vizinha]','        troca dist e ant  (relaxar)','Fim: ler o ant de trás pra frente'];
+
+let G,src='demo',code='',log='',entrada=DEFAULT_IN,steps=[],k=0,dest=0,timer=null,live=false,parsedLog=null;
+let grafo=false,carAt=0,odoShown=0,anim=0,paths=[];
+
+/* ---------- entrada ---------- */
+function parseEntrada(t){
+ const w=t.trim().split(/\s+/);let i=0;const nx=()=>w[i++];
+ const n=+nx(),m=+nx(),dg=+nx();if(!(n>0))throw new Error('entrada sem N');
+ const raw=[];for(let c=0;c<n;c++)raw.push(nx()||('c'+c));
+ const E=[];for(let e=0;e<m;e++){const u=+nx(),v=+nx(),p=+nx();if([u,v,p].some(isNaN))break;E.push([u,v,p])}
+ const o=+nx();
+ const names=raw.map(r=>PRETTY[norm(r)]||r.replace(/_/g,' '));
+ const pos=raw.map((r,c)=>KNOWN[norm(r)]||[470+300*Math.cos(2*Math.PI*c/n-Math.PI/2),540+280*Math.sin(2*Math.PI*c/n-Math.PI/2)]);
+ return {n,names,pos,E,dg:!!dg,origem:isNaN(o)?0:o};
+}
+function viz(u){const r=[];G.E.forEach(([a,b,w],i)=>{if(a===u)r.push([b,w,i]);else if(!G.dg&&b===u)r.push([a,w,i])});return r}
+function edgeIdx(x,y){return G.E.findIndex(([a,b])=>(a===x&&b===y)||(!G.dg&&a===y&&b===x)||(G.dg&&a===y&&b===x))}
+const nm=c=>c>=0&&c<G.n?G.names[c]:'?';
+const kmTxt=d=>d===INF?'?':(+d.toFixed(2))+'';
+
+/* ---------- passos: demo ---------- */
+function buildDemo(){
+ const n=G.n,o=G.origem,d=Array(n).fill(INF),a=Array(n).fill(-1),v=Array(n).fill(false),S=[];let car=o;
+ const snap=x=>S.push(Object.assign({d:[...d],a:[...a],v:[...v],now:-1,look:-1,chg:[],car,line:-1,route:[]},x));
+ snap({kind:'inicio',title:'Caderninho em branco',say:'Antes de sair: toda cidade com "?" no caderninho.',line:2});
+ d[o]=0;snap({kind:'inicio',title:`Partida: ${nm(o)}`,say:`Luciana está em ${nm(o)}: anota 0 km.`,chg:[o],line:3});
+ for(let r=0;r<n;r++){
+  let p=-1;for(let c=0;c<n;c++)if(!v[c]&&(p===-1||d[c]<d[p]))p=c;
+  if(p===-1||d[p]===INF)break;
+  snap({kind:'escolhe',title:`Mais perto: ${nm(p)}`,say:`Das cidades abertas, ${nm(p)} tem o menor km anotado (${kmTxt(d[p])}).`,now:p,line:5});
+  v[p]=true;car=p;
+  snap({kind:'confirma',title:`Confirmar ${nm(p)}`,say:`${kmTxt(d[p])} km é definitivo. Luciana vai até lá.`,now:p,line:6});
+  for(const [w,km,i] of viz(p)){
+   if(v[w])continue;const novo=d[p]+km,velho=d[w];
+   snap({kind:'olha',title:`Placa: ${nm(w)} ${km} km`,say:`${kmTxt(d[p])} + ${km} = ${kmTxt(novo)}. No caderninho: ${kmTxt(velho)}.`,now:p,look:i,line:8});
+   if(novo<velho){d[w]=novo;a[w]=p;snap({kind:'troca',title:`Relaxar: ${nm(w)} = ${kmTxt(novo)} km`,say:`${kmTxt(novo)} é menor: troca o km e anota "veio de ${nm(p)}".`,now:p,look:i,chg:[w],line:9})}
+   else snap({kind:'naotroca',title:`Não troca ${nm(w)}`,say:`${kmTxt(novo)} não é menor que ${kmTxt(velho)}.`,now:p,look:i,line:8});
+  }
+ }
+ addFinal(S);return S;
+}
+function addFinal(S){
+ if(!S.length)return;const L=S[S.length-1];
+ if(L.d[dest]===INF||L.d[dest]===undefined){S.push(Object.assign({},L,{kind:'erro',title:`Sem caminho até ${nm(dest)}`,say:'Nenhuma estrada leva até lá.',now:-1,look:-1,chg:[],line:src==='demo'?10:-1}));return}
+ const path=[];for(let c=dest,g=0;c!==-1&&g<=G.n;c=L.a[c],g++)path.unshift(c);
+ if(path[0]!==firstOrigin(S)){S.push(Object.assign({},L,{kind:'erro',title:'O "ant" não volta até a origem',say:'Confira o vetor ant no caderninho.',now:-1,look:-1,chg:[]}));return}
+ S.push(Object.assign({},L,{kind:'fim',title:`Chegou! Menor caminho: ${kmTxt(L.d[dest])} km`,say:`${path.map(c=>nm(c).split(' · ')[0]).join(' → ')}  (lendo o "ant" de trás pra frente)`,now:-1,look:-1,chg:[],route:path,car:dest,line:src==='demo'?10:-1,final:true}));
+}
+function firstOrigin(S){const z=S.find(s=>s.d.some(x=>x===0));return z?z.d.indexOf(0):G.origem}
+
+/* ---------- passos: saída do programa em C ---------- */
+function parseLog(t){
+ const P=[],out=[],err=[];let inErr=false;
+ for(const ln of t.split(/\r?\n/)){
+  if(ln.startsWith('#PASSO')){const parts=ln.slice(6).split('|');const h=parts[0].trim().split(/\s+/);
+   const num=s=>(s||'').trim().split(/\s+/).filter(Boolean);
+   P.push({linha:+h[0],acao:(h[1]||'').toLowerCase(),cidade:+h[2],d:num(parts[1]).map(x=>/inf/i.test(x)?INF:+x),a:num(parts[2]).map(Number),v:num(parts[3]).map(x=>x==='1')})}
+  else if(ln.startsWith('#ERRO')){err.push(ln.slice(5).trim());inErr=/compila/.test(ln)}
+  else if(inErr)err.push(ln);else out.push(ln);
+ }
+ while(out.length&&!out[out.length-1].trim())out.pop();
+ return {P,out,err};
+}
+function buildProg(){
+ const {P,err}=parsedLog,S=[];let prev=null,car=G.origem,lastConf=G.origem;
+ if(err.length&&!P.length){return [{d:Array(G.n).fill(INF),a:Array(G.n).fill(-1),v:Array(G.n).fill(false),now:-1,look:-1,chg:[],car,route:[],line:-1,kind:'erro',title:'Ops! Erro no programa',say:err[0]||'veja o terminal'}]}
+ for(const p of P){
+  const n=G.n,d=p.d.slice(0,n),a=p.a.slice(0,n),v=p.v.slice(0,n);
+  const chg=[];for(let c=0;c<n;c++)if(prev?d[c]!==prev.d[c]||a[c]!==prev.a[c]:d[c]!==INF)chg.push(c);
+  const newV=[];for(let c=0;c<n;c++)if(v[c]&&!(prev&&prev.v[c]))newV.push(c);
+  const c=p.cidade,ac=p.acao;let kind,title,say,look=-1,now=c>=0&&c<n?c:-1;
+  if(newV.length){lastConf=newV[newV.length-1];car=lastConf}
+  if(/inic|branco|parte_?a/.test(ac)){kind='inicio';title=d.some(x=>x===0)?`Partida: ${nm(d.indexOf(0))}`:'Caderninho em branco';say='Parte A: o caderninho começa com "?" e a origem com 0 km.'}
+  else if(/escolh|perto/.test(ac)){kind='escolhe';title=`Mais perto: ${nm(c)}`;say=`Das abertas, ${nm(c)} tem o menor km (${kmTxt(d[c])}).`}
+  else if(/confirm|visit/.test(ac)||(!/troca|relax|olha/.test(ac)&&newV.length)){kind='confirma';const x=now>=0?now:lastConf;now=x;title=`Confirmar ${nm(x)}`;say=`${kmTxt(d[x])} km é definitivo. Luciana vai até lá.`}
+  else if(/troca|relax/.test(ac)){kind='troca';now=a[c]>=0?a[c]:lastConf;look=a[c]>=0?edgeIdx(a[c],c):-1;title=`Relaxar: ${nm(c)} = ${kmTxt(d[c])} km`;say=`Caminho novo é menor: anota ${kmTxt(d[c])} km, "veio de ${nm(a[c])}".`}
+  else if(/olha|placa/.test(ac)){kind='olha';now=lastConf;look=edgeIdx(lastConf,c);title=`Placa: ${nm(c)}`;say=`Olhando a estrada de ${nm(lastConf)} até ${nm(c)}.`}
+  else if(chg.length){kind='troca';now=lastConf;title=`Caderninho mudou: ${chg.map(nm).join(', ')}`;say=chg.map(x=>`${nm(x)} = ${kmTxt(d[x])}`).join(' · ')}
+  else{kind='info';title=ac||'passo';say=now>=0?`cidade ${nm(now)}`:''}
+  S.push({d,a,v,now,look,chg,car,route:[],line:p.linha,kind,title,say});prev=p;
+ }
+ if(!S.length)return [{d:Array(G.n).fill(INF),a:Array(G.n).fill(-1),v:Array(G.n).fill(false),now:-1,look:-1,chg:[],car,route:[],line:-1,kind:'info',title:'Nenhum passo ainda',say:'Coloque CADERNINHO("acao", cidade) no seu código e compile com -DMAPA.'}];
+ addFinal(S);
+ if(err.length)S.push(Object.assign({},S[S.length-1],{kind:'erro',title:'Ops! Erro no programa',say:err[0],final:false,route:[]}));
+ return S;
+}
+
+/* ---------- desenho do mapa ---------- */
+function roadPath(i){const [u,v]=G.E[i],[x1,y1]=G.pos[u],[x2,y2]=G.pos[v];if(grafo)return {d:`M${x1} ${y1} L${x2} ${y2}`,mx:(x1+x2)/2,my:(y1+y2)/2};const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,b=(i%2?1:-1)*.13*L;
+ const cx=(x1+x2)/2-dy/L*b,cy=(y1+y2)/2+dx/L*b;return {d:`M${x1} ${y1} Q${cx} ${cy} ${x2} ${y2}`,mx:.25*x1+.5*cx+.25*x2,my:.25*y1+.5*cy+.25*y2}}
+function drawStatic(){
+ $('mapwrap').classList.toggle('grafo',grafo);$('gbtn').textContent=grafo?'🗺️ Mapa':'🕸️ Grafo';
+ let bg='';
+ for(let x=-600;x<=1600;x+=50)bg+=`<line x1="${x}" y1="-500" x2="${x-110}" y2="1300" stroke="var(--grid)" stroke-width="2"/>`;
+ for(let y=-500;y<=1300;y+=50)bg+=`<line x1="-600" y1="${y}" x2="1600" y2="${y+60}" stroke="var(--grid)" stroke-width="2"/>`;
+ bg+=`<path d="M-600 430 L0 440 C180 450 330 420 470 470 S760 560 905 570" fill="none" stroke="#c9b8d8" stroke-width="3" stroke-dasharray="3 9"/>
+ <text x="40" y="420" font-weight="900" font-size="22" fill="#b6a5c7">PB</text><text x="40" y="478" font-weight="900" font-size="22" fill="#b6a5c7">PE</text>
+ <path d="M520 560 q60 -40 120 -10 q40 30 -10 60 q-70 30 -110 -10z" fill="var(--park)"/><path d="M60 140 q80 -50 150 0 q30 40 -30 70 q-90 20 -120 -70z" fill="var(--park)"/>
+ <path d="M330 880 q50 -30 110 0 q20 30 -40 45 q-60 5 -70 -45z" fill="var(--park)"/><path d="M560 90 q40 -30 90 -5 q20 30 -30 40 q-50 5 -60 -35z" fill="var(--park)"/>
+ <path d="M930 -500 L915 0 C890 150 935 260 905 400 S940 640 895 800 L880 1300 L1700 1300 L1700 -500z" fill="var(--water)"/><path d="M930 -500 L915 0 C890 150 935 260 905 400 S940 640 895 800 L880 1300 L1700 1300 L1700 -500z" fill="url(#waves)"/>
+ <text x="965" y="640" font-weight="900" font-size="20" fill="#5aa9cf" transform="rotate(-90 965 640)">Oceano Atlântico 🐠</text>`;
+ const trees=[[110,300],[350,230],[700,400],[470,650],[90,600],[770,650],[600,300],[400,780],[860,330],[560,930]];
+ trees.forEach(([x,y])=>bg+=`<circle cx="${x}" cy="${y}" r="11" fill="#9ed99a"/><circle cx="${x+12}" cy="${y+4}" r="8" fill="#b6e6b0"/>`);
+ $('bg').innerHTML=grafo?'':bg;
+ paths=G.E.map((_,i)=>roadPath(i));
+ let r='',pl='';
+ paths.forEach((p,i)=>{r+=`<path class="road-casing" d="${p.d}"/>`});
+ paths.forEach((p,i)=>{r+=`<path class="road" id="rd${i}" d="${p.d}"/><path class="road-dash" d="${p.d}"/>`});
+ r+='<g id="lookg"></g>';
+ paths.forEach((p,i)=>{const t=grafo?`${G.E[i][2]}`:`${G.E[i][2]} km`,w=14+t.length*9;pl+=`<g class="km-plate" transform="translate(${p.mx},${p.my})"><rect x="${-w/2}" y="-15" width="${w}" height="30" rx="7"/><text text-anchor="middle" y="6">${t}</text></g>`});
+ $('roads').innerHTML=r;$('plates').innerHTML=pl;
+}
+function signFor(s){
+ const c=s.now;if(c<0)return '';const rows=viz(c);if(!rows.length)return '';const [x,y]=G.pos[c];
+ return `<div class="h">SAINDO DE ${esc(nm(c).toUpperCase())}</div>`+rows.map(([w,km,i])=>{
+  const ar=G.pos[w][0]<x-20?'←':G.pos[w][0]>x+20?'→':(G.pos[w][1]<y?'↑':'↓');
+  return `<div class="r ${i===s.look?'on':''} ${s.v[w]?'ok':''}"><span>${ar} ${esc(nm(w))}${s.v[w]?' ✅':''}</span><span>${km} km</span></div>`}).join('');
+}
+function draw(animate){
+ const s=steps[k];if(!s)return;
+ const routeE=new Set();for(let i=1;i<s.route.length;i++)routeE.add(edgeIdx(s.route[i-1],s.route[i]));
+ const treeE=new Set();if(!s.final)s.a.forEach((p,c)=>{if(p>=0&&s.v[c])treeE.add(edgeIdx(p,c))});
+ G.E.forEach((_,i)=>{const el=$('rd'+i);if(el)el.setAttribute('class','road '+(routeE.has(i)?'route':i===s.look?'look':treeE.has(i)?'tree':''))});
+ $('lookg').innerHTML=s.look>=0&&paths[s.look]?`<path class="look-anim" d="${paths[s.look].d}"/>`:'';
+ let h='';
+ G.pos.forEach(([x,y],i)=>{const ok=s.v[i],now=s.now===i,chg=s.chg.includes(i);
+  const up=1,lab=(grafo?i+' · ':'')+nm(i),w=26+lab.length*12.5,ly=y+48,dt=kmTxt(s.d[i]),dlab=dt==='?'?'?':dt+' km',dw=24+dlab.length*11;
+  h+=`<g>${now?`<circle class="pulse" cx="${x}" cy="${y}" r="22"/>`:''}
+  <circle cx="${x}" cy="${y}" r="${grafo?28:20}" fill="${ok?'var(--green)':'#fff'}" stroke="${now?'var(--blue)':ok?'#fff':'#2b2140'}" stroke-width="${now?7:5}"/>
+  ${grafo?`<text class="vnum" x="${x}" y="${y+8}" text-anchor="middle" fill="${ok?'#fff':'#2b2140'}">${i}</text>`:ok?`<path d="M${x-9} ${y} l6 7 l12 -14" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`:''}
+  <rect class="city-pill" x="${x-w/2}" y="${ly-17}" width="${w}" height="34" rx="17"/><text class="city-name" x="${x}" y="${ly+7}" text-anchor="middle">${esc(lab)}</text>
+  <rect x="${x-dw/2}" y="${ly+up*36-15}" width="${dw}" height="30" rx="15" fill="${chg?'var(--amber)':s.d[i]===INF?'#b9adc9':'var(--blue)'}"/><text class="dist-b" x="${x}" y="${ly+up*36+6}" text-anchor="middle">${dlab}</text></g>`});
+ $('cities').innerHTML=h;$('placa').innerHTML=signFor(s);const bb=$('banner');$('placa').style.top=(bb.offsetTop+bb.offsetHeight+14)+'px';
+ const b=$('banner');b.className='banner k-'+s.kind;
+ $('bic').textContent={inicio:'📒',escolhe:'🔎',confirma:'✅',olha:'🪧',troca:'✏️',naotroca:'🙅‍♀️',fim:'🏁',erro:'⚠️',info:'💬'}[s.kind]||'🚗';
+ $('btitle').textContent=s.title;$('bsay').textContent=s.say;
+ $('tb').innerHTML=G.names.map((c,i)=>`<tr class="${s.chg.includes(i)?'chg':''} ${s.now===i?'now':''}"><td>${i} ${esc(c)}</td><td class="n">${kmTxt(s.d[i])}</td><td>${s.a[i]}${s.a[i]>=0?' '+esc(nm(s.a[i]).split(' ')[0]):''}</td><td>${s.v[i]?'✅':'não'}</td></tr>`).join('');
+ $('count').textContent=`passo ${k+1} de ${steps.length}`;$('back').disabled=k===0;$('next').disabled=k===steps.length-1;
+ drawCode(s);
+ const target=s.final?s.car:s.car,targetOdo=s.d[target]===INF?0:s.d[target];
+ if(animate&&s.final)drive(s.route,0,targetOdo);
+ else if(animate&&target!==carAt)drive(treePath(carAt,target,s.a),odoShown,targetOdo);
+ else{cancelAnimationFrame(anim);placeCar(G.pos[target][0],G.pos[target][1],1);carAt=target;setOdo(targetOdo)}
+}
+function setOdo(v){odoShown=v;$('odo').textContent=String(Math.round(v)).padStart(3,'0')}
+function placeCar(x,y,dir){$('carpos').setAttribute('transform',`translate(${x},${y-38})`);$('carflip').setAttribute('transform',`scale(${dir<0?-1:1},1)`)}
+function treePath(from,to,a){
+ const up=c=>{const r=[];for(let g=0;c!==-1&&g<=G.n;c=a[c],g++)r.push(c);return r};
+ const A=up(from),B=up(to);const lca=A.find(c=>B.includes(c));
+ if(lca===undefined)return [from,to];
+ return A.slice(0,A.indexOf(lca)+1).concat(B.slice(0,B.indexOf(lca)).reverse());
+}
+function drive(seq,o0,o1){
+ cancelAnimationFrame(anim);if(seq.length<2){const p=G.pos[seq[0]];placeCar(p[0],p[1],1);carAt=seq[0];setOdo(o1);return}
+ const tmp=document.createElementNS(NS,'path'),segs=[];let total=0;
+ for(let i=1;i<seq.length;i++){const e=edgeIdx(seq[i-1],seq[i]);let d,rev=false;
+  if(e>=0){d=paths[e].d;rev=G.E[e][0]!==seq[i-1]}else{const [x1,y1]=G.pos[seq[i-1]],[x2,y2]=G.pos[seq[i]];d=`M${x1} ${y1} L${x2} ${y2}`}
+  const el=document.createElementNS(NS,'path');el.setAttribute('d',d);$('map').appendChild(el);el.style.visibility='hidden';const L=el.getTotalLength();segs.push({el,L,rev,start:total});total+=L}
+ const dur=Math.min(3200,Math.max(700,total*2.6)),t0=performance.now();let lastX=null;
+ const step=t=>{const f=Math.min(1,(t-t0)/dur),e=f<.5?2*f*f:1-Math.pow(-2*f+2,2)/2,dist=e*total;
+  const sg=segs.find(s=>dist<=s.start+s.L)||segs[segs.length-1];const l=Math.min(sg.L,dist-sg.start);const pt=sg.el.getPointAtLength(sg.rev?sg.L-l:l);
+  const dir=lastX===null?1:(pt.x<lastX-.01?-1:pt.x>lastX+.01?1:($('carflip').getAttribute('transform')||'').includes('-1')?-1:1);lastX=pt.x;
+  placeCar(pt.x,pt.y,dir);setOdo(o0+(o1-o0)*e);
+  if(f<1)anim=requestAnimationFrame(step);else{segs.forEach(s=>s.el.remove());carAt=seq[seq.length-1];setOdo(o1)}};
+ anim=requestAnimationFrame(step);
+}
+
+/* ---------- painel de código ---------- */
+const KW=/\b(for|if|else|while|return|break|continue|sizeof|true|false|NULL)\b/,TY=/\b(int|float|bool|void|char|struct|const|Grafo|typedef)\b/;
+function hl(line,st){
+ let out='',i=0;
+ while(i<line.length){
+  if(st.c){const j=line.indexOf('*/',i);const e=j<0?line.length:j+2;out+=`<span class="co">${esc(line.slice(i,e))}</span>`;i=e;if(j>=0)st.c=false;continue}
+  const rest=line.slice(i);let m;
+  if(rest.startsWith('/*')){st.c=true;continue}
+  if(rest.startsWith('//')){out+=`<span class="co">${esc(rest)}</span>`;break}
+  if((m=rest.match(/^"(?:[^"\\]|\\.)*"?/))){out+=`<span class="st">${esc(m[0])}</span>`;i+=m[0].length;continue}
+  if((m=rest.match(/^[A-Za-z_]\w*/))){const w=m[0];out+=KW.test(w)&&w.match(KW)[0]===w?`<span class="kw">${w}</span>`:TY.test(w)&&w.match(TY)[0]===w?`<span class="ty">${w}</span>`:w;i+=w.length;continue}
+  if((m=rest.match(/^\d+(\.\d+)?/))){out+=`<span class="nu">${m[0]}</span>`;i+=m[0].length;continue}
+  out+=esc(line[i]);i++;
+ }
+ return out;
+}
+function funcRange(L){
+ const s=L.findIndex((l,i)=>/menorCaminho_Grafo\s*\(/.test(l)&&!/;\s*$/.test(l));if(s<0)return [0,L.length-1];
+ let depth=0,seen=false;for(let i=s;i<L.length;i++){for(const ch of L[i].replace(/\/\/.*$/,'')){if(ch==='{'){depth++;seen=true}else if(ch==='}')depth--}if(seen&&depth<=0)return [Math.max(0,s-1),i]}
+ return [Math.max(0,s-1),L.length-1];
+}
+function drawCode(s){
+ const box=$('code');
+ if(src==='demo'||!code){
+  $('tabname').textContent=code?'Grafo.c':'ideia.txt';
+  if(src==='demo'||!code){box.innerHTML=PSEUDO.map((t,i)=>`<div class="ln ${i===s.line?'on':''}"><span class="no">${i?i:''}</span>${i===0?`<span class="co">${esc(t)}</span>`:esc(t)}</div>`).join('')}
+ } else {
+  $('tabname').textContent='Grafo.c';
+  const L=code.split(/\r?\n/),[a,b]=funcRange(L),call=s.line-1;let on=-1;
+  if(call>=0&&call<L.length){for(let j=call-1;j>=a;j--){const t=L[j].trim();if(t&&!/^(\/\/|\/\*|\*)/.test(t)&&!/^[{}]+;?$/.test(t)&&!/CADERNINHO/.test(t)){on=j;break}}}
+  const st={c:false};for(let j=0;j<a;j++)hl(L[j],st);
+  let h='';for(let j=a;j<=b;j++){const isCall=/CADERNINHO\s*\(/.test(L[j]);h+=`<div class="ln ${j===on?'on':''} ${isCall?'call':''}" ${j===on?'id="curline"':''}><span class="no">${j+1}</span>${hl(L[j],st)||' '}</div>`}
+  box.innerHTML=h;
+ }
+ const cur=box.querySelector('.ln.on');if(cur){const r=cur.offsetTop-box.clientHeight/2;box.scrollTop=Math.max(0,r)}
+ const t=$('term');
+ if(src==='demo')t.innerHTML='<b>$</b> modo demo: o carrinho anda com a ideia em português.\n<b>$</b> escolha "Meu programa" para usar o seu código em C.';
+ else if(parsedLog){const out=parsedLog.out.filter(l=>l.trim()),er=parsedLog.err;
+  t.innerHTML=`<b>$</b> ./dijkstra &lt; exemplo.txt\n`+(s.final||k===steps.length-1?esc(out.join('\n'))||'(o programa ainda não imprime a resposta)':'(rodando… a saída aparece no fim)')+(er.length?`\n<span class="e">${esc(er.join('\n'))}</span>`:'')}
+ else t.innerHTML='<b>$</b> nenhum passo carregado ainda.';
+}
+
+/* ---------- controle ---------- */
+function rebuild(keep){
+ try{G=parseEntrada(entrada)}catch(e){G=parseEntrada(DEFAULT_IN);toast('entrada inválida: usando o exemplo')}
+ if(dest>=G.n||dest<0||!keep)dest=G.n-1;
+ if(src==='prog'){parsedLog=parseLog(log);steps=buildProg()}else{parsedLog=null;steps=buildDemo()}
+ drawStatic();k=keep?Math.min(k,steps.length-1):0;if(!keep)stop();carAt=steps[k].car;draw(false);fillCfg();
+ $('status').textContent=src==='demo'?'DEMO':live?'🟢 ao vivo':'📄 do arquivo';
+ $('status').className='pill '+(src==='demo'?'':parsedLog&&parsedLog.err.length?'err':live?'live':'file');
+ if(src!=='demo'&&parsedLog&&parsedLog.err.length)$('status').textContent='🔴 erro';
+}
+function go(d){const nk=k+d;if(nk<0||nk>=steps.length)return;k=nk;draw(d>0)}
+function stop(){clearInterval(timer);timer=null;$('play').textContent='▶ Tocar'}
+function play(){if(timer){stop();return}if(k===steps.length-1){k=0;draw(false)}$('play').textContent='⏸ Pausar';timer=setInterval(()=>{if(k<steps.length-1)go(1);else stop()},+$('speed').value)}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1800)}
+$('next').onclick=()=>go(1);$('back').onclick=()=>go(-1);$('play').onclick=play;$('reset').onclick=()=>{stop();k=0;draw(false)};
+$('src').onchange=e=>{src=e.target.value;if(src==='prog'&&!log&&!live){$('dlg').showModal();toast('cole ou abra a saída do seu programa')}rebuild(false)};
+$('gbtn').onclick=()=>{grafo=!grafo;drawStatic();draw(false)};
+$('rec').onclick=()=>{$('app').classList.add('rec');toast('modo gravação: aperte H para os botões voltarem')};
+$('cfg').onclick=()=>{fillCfg();$('tcode').value=code;$('tlog').value=log;$('tin').value=entrada;$('dlg').showModal()};
+$('close').onclick=()=>$('dlg').close();
+$('apply').onclick=()=>{code=$('tcode').value;log=$('tlog').value;entrada=$('tin').value.trim()?$('tin').value:DEFAULT_IN;if(log.trim()){src='prog';$('src').value='prog'}$('dlg').close();rebuild(false)};
+const readF=(inp,ta)=>$(inp).onchange=e=>{const f=e.target.files[0];if(f)f.text().then(t=>$(ta).value=t)};
+readF('fcode','tcode');readF('flog','tlog');readF('fin','tin');
+function fillCfg(){
+ $('orig').innerHTML=G.names.map((c,i)=>`<option value="${i}" ${i===G.origem?'selected':''}>${esc(c)}</option>`).join('');
+ $('dest').innerHTML=G.names.map((c,i)=>`<option value="${i}" ${i===dest?'selected':''}>${esc(c)}</option>`).join('');
+ $('kmbox').style.display=src==='demo'?'':'none';
+ $('edit').innerHTML=G.E.map(([a,b,w],i)=>`<label>${esc(nm(a).split(' ')[0])}–${esc(nm(b).split(' ')[0])}<input type="number" min="0" step="any" value="${w}" data-i="${i}" aria-label="km de ${esc(nm(a))} a ${esc(nm(b))}"></label>`).join('');
+}
+function setEntradaFromG(){entrada=`${G.n} ${G.E.length} ${G.dg?1:0}\n${entrada.trim().split(/\s+/).slice(3,3+G.n).join(' ')}\n${G.E.map(e=>e.join(' ')).join('\n')}\n${G.origem}\n`}
+$('edit').addEventListener('change',e=>{const i=+e.target.dataset.i,v=parseFloat(e.target.value);if(!isNaN(v)&&v>=0){G.E[i][2]=v;setEntradaFromG();rebuild(false)}});
+$('orig').onchange=e=>{G.origem=+e.target.value;setEntradaFromG();if(src==='prog')toast('no modo programa, a origem vem da entrada do seu programa');rebuild(false)};
+$('dest').onchange=e=>{dest=+e.target.value;const kk=k;rebuild(true);k=Math.min(kk,steps.length-1);draw(false)};
+$('cam').onclick=async()=>{if($('cam').querySelector('video'))return;try{const st=await navigator.mediaDevices.getUserMedia({video:true,audio:false});const v=document.createElement('video');v.autoplay=true;v.muted=true;v.playsInline=true;v.srcObject=st;$('cam').innerHTML='';$('cam').appendChild(v)}catch(e){toast('câmera bloqueada aqui: abra o arquivo no navegador ou use o OBS')}};
+document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||$('dlg').open)return;
+ const K=e.key.toLowerCase();
+ if(e.key==='ArrowRight')go(1);else if(e.key==='ArrowLeft')go(-1);else if(e.key===' '){e.preventDefault();play()}
+ else if(K==='g')$('gbtn').click();else if(K==='h')$('app').classList.toggle('rec');else if(K==='c'){$('capa').classList.toggle('on');$('ideia').classList.remove('on')}else if(K==='i'){$('ideia').classList.toggle('on');$('capa').classList.remove('on')}
+ else if(e.key==='Escape'){$('capa').classList.remove('on');$('ideia').classList.remove('on')}});
+['capa','ideia'].forEach(id=>$(id).onclick=()=>$(id).classList.remove('on'));
+
+/* ---------- modo ao vivo (python3 ao_vivo.py) ---------- */
+async function poll(){
+ if(!location.protocol.startsWith('http'))return;
+ const get=async u=>{const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw 0;return r.text()};
+ try{const [l,c,i]=await Promise.all([get('passos.txt'),get('../Grafo.c'),get('entrada_atual.txt')]);
+  const first=!live;live=true;
+  if(l!==log||c!==code||i!==entrada){const had=!!log;log=l;code=c;entrada=i;if(first){src='prog';$('src').value='prog'}if(src==='prog'){rebuild(had);if(had)toast('código atualizado ✨')}}
+ }catch(e){live=false}
+ setTimeout(poll,900);
+}
+const q=new URLSearchParams(location.search);if(q.has('gravar'))$('app').classList.add('rec');
+rebuild(false);poll();
+}
+</script>
+</body>
+</html>
