@@ -36,3 +36,18 @@ Grafo* cria_Grafo(int nro_vert, int grau_max, int eh_ponderado){
     return gr;
 }
 
+void libera_Grafo(Grafo* gr){
+    if(gr == NULL) return;
+    int i;
+    for(i = 0; i < gr->nro_vert; i++)
+        free(gr->arestas[i]);
+    free(gr->arestas);
+    if(gr->eh_ponderado){
+        for(i = 0; i < gr->nro_vert; i++)
+            free(gr->pesos[i]);
+        free(gr->pesos);
+    }
+    free(gr->grau);
+    free(gr);
+}
+
