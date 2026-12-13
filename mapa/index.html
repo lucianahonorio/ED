@@ -18,13 +18,14 @@ html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Nunito,system-ui,sans-serif;overflow:hidden}
 .app{height:100vh;display:grid;grid-template-columns:minmax(0,42fr) minmax(0,58fr);gap:14px;padding:14px}
 .mapwrap{display:flex;flex-direction:column}.mapwrap #map{position:relative;inset:auto;flex:1;min-height:0}
-.barra{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;padding:8px 12px 12px}.barra .chips,.barra .ctl{position:static}.barra .chips{flex-direction:row;flex-wrap:wrap}.barra .ctl{max-width:100%}
+.barra{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;padding:6px 10px 10px}.barra .ctl{position:static;box-shadow:none;background:none;max-width:100%}
+.ntop{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:2px}.ntop .chips{position:static;flex-direction:row;flex-wrap:wrap;gap:8px}.ntop .chip{font-size:15px;padding:4px 12px;font-family:Nunito,sans-serif}.ntop .odo{font-size:17px}
 @media(max-width:900px){body{overflow:auto}.app{height:auto;grid-template-columns:minmax(0,1fr)}.mapwrap{height:80vh}.app.semcodigo{height:100vh}.semcodigo .mapwrap{height:auto;min-height:320px}}
 /* ---------- coluna esquerda ---------- */
 .semcodigo{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
 .semcodigo .left{display:contents}.semcodigo .editor{display:none}
-.semcodigo .note table{font-size:clamp(17px,2.2vh,24px);line-height:clamp(26px,3.4vh,36px)}
-.semcodigo .note{background-image:repeating-linear-gradient(#fffdf6 0 clamp(25px,3.3vh,35px),#d9e8ff clamp(25px,3.3vh,35px) clamp(26px,3.4vh,36px))}
+.semcodigo .note table{font-size:clamp(16px,2vh,22px);line-height:clamp(22px,2.8vh,32px)}
+.semcodigo .note{padding-top:8px;padding-bottom:8px;background-image:repeating-linear-gradient(#fffdf6 0 clamp(21px,2.7vh,31px),#d9e8ff clamp(21px,2.7vh,31px) clamp(22px,2.8vh,32px))}
 .left{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:14px;min-height:0}
 .editor{background:var(--code-bg);border-radius:22px;display:flex;flex-direction:column;min-height:0;overflow:hidden;box-shadow:0 10px 30px #2b214022}
 .tabs{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#211a35;color:var(--code-soft);font:700 14px 'JetBrains Mono',monospace}
@@ -65,12 +66,12 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Nunito,system
 .look-anim{fill:none;stroke:#fff;stroke-width:5;stroke-dasharray:4 22;stroke-linecap:round;animation:flow .8s linear infinite}
 @keyframes flow{to{stroke-dashoffset:-26}}
 .city-pill{fill:#fff;stroke:#2b214022;stroke-width:1.5}
-.city-name{font:900 21px Nunito,sans-serif;fill:var(--ink)}
-.dist-b{font:900 18px Nunito,sans-serif;fill:#fff}
+.city-name{font:900 25px Nunito,sans-serif;fill:var(--ink)}
+.dist-b{font:900 21px Nunito,sans-serif;fill:#fff}
 .pulse{fill:none;stroke:var(--blue);stroke-width:5;animation:pulse 1.3s ease-out infinite;transform-box:fill-box;transform-origin:center}
 @keyframes pulse{from{opacity:.9;transform:scale(.7)}to{opacity:0;transform:scale(1.9)}}
 .km-plate rect{fill:var(--sign);stroke:#fff;stroke-width:2.5}
-.km-plate text{font:900 16px Nunito,sans-serif;fill:#fff}
+.km-plate text{font:900 19px Nunito,sans-serif;fill:#fff}
 .grafo{background:#fffafd}
 .grafo .road-casing,.grafo .road-dash{display:none}
 .grafo .road{stroke:#5b4f73;stroke-width:6}
@@ -78,7 +79,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Nunito,system
 .grafo .km-plate rect{fill:#fff;stroke:#5b4f73}.grafo .km-plate text{fill:#2b2140}
 .vnum{font:900 24px Nunito,sans-serif}
 #leg{display:none}.grafo #leg{display:flex}
-.placa{position:absolute;left:14px;top:14px;background:var(--sign);color:#fff;border:4px solid #fff;outline:3px solid var(--sign);border-radius:14px;padding:7px 10px 6px;min-width:200px;box-shadow:0 10px 24px #2b214033;font:800 clamp(13px,1.05vw,17px)/1.3 Nunito,sans-serif;transition:opacity .3s}
+.placa{position:absolute;left:14px;top:14px;background:var(--sign);color:#fff;border:4px solid #fff;outline:3px solid var(--sign);border-radius:15px;padding:9px 12px 7px;min-width:230px;box-shadow:0 10px 24px #2b214033;font:800 clamp(15px,1.25vw,19px)/1.3 Nunito,sans-serif;transition:opacity .3s}
 .placa .h{font-size:.7em;letter-spacing:.08em;color:#bff5d4;font-weight:900;margin-bottom:4px}
 .placa .r{display:flex;justify-content:space-between;gap:24px;padding:3px 8px;border-radius:9px}
 .placa .r.on{background:#ffffff38}
@@ -133,7 +134,7 @@ textarea{width:100%;height:140px;font:500 13px 'JetBrains Mono',monospace;border
    <div class="term" id="term" aria-live="polite"></div>
   </div>
   <div class="note">
-   <h2>📒 caderninho da Luciana</h2>
+   <div class="ntop"><h2>📒 caderninho da Luciana</h2><div class="chips"><div class="chip">🚗 hodômetro <span class="odo" id="odo">000</span> km</div><div class="chip" id="count"></div></div></div>
    <table><thead><tr><th>cidade</th><th>km</th><th>veio de</th><th>ok</th></tr></thead><tbody id="tb"></tbody></table>
   </div>
  </section>
@@ -155,9 +156,8 @@ textarea{width:100%;height:140px;font:500 13px 'JetBrains Mono',monospace;border
    <g id="bg"></g><g id="roads"></g><g id="plates"></g><g id="cities"></g><g id="signs"></g>
    <g id="carpos"><g id="carflip"><use href="#car"/></g><rect x="-11" y="2" width="22" height="10" rx="3" fill="#fff"/><text x="0" y="10.5" text-anchor="middle" font-size="8.5" font-weight="900" fill="#d63a7e" font-family="Nunito,sans-serif">LUCI</text></g>
   </svg>
-  <div class="chip" id="leg" style="position:absolute;right:18px;top:18px">🕸️ vértice = cidade · aresta = estrada · peso = km</div><div class="placa" id="placa" aria-live="polite"></div><div class="toast" id="toast"></div>
+  <div class="chip" id="leg" style="position:absolute;left:14px;bottom:84px;flex-direction:column;align-items:flex-start;gap:0;font-size:15px;border-radius:16px;line-height:1.35">🕸️ vértice = cidade<span>aresta = estrada</span><span>peso = km</span></div><div class="placa" id="placa" aria-live="polite"></div><div class="toast" id="toast"></div>
   <div class="barra">
-  <div class="chips"><div class="chip">🚗 hodômetro <span class="odo" id="odo">000</span> km</div><div class="chip" id="count"></div></div>
   <div class="ctl" id="ctl">
    <button id="back" aria-label="Passo anterior">◀</button>
    <button id="play" class="go" aria-label="Tocar">▶ Tocar</button>
@@ -328,7 +328,7 @@ function drawStatic(){
  paths.forEach((p,i)=>{r+=`<path class="road-casing" d="${p.d}"/>`});
  paths.forEach((p,i)=>{r+=`<path class="road" id="rd${i}" d="${p.d}"/><path class="road-dash" d="${p.d}"/>`});
  r+='<g id="lookg"></g>';
- paths.forEach((p,i)=>{const t=grafo?`${G.E[i][2]}`:`${G.E[i][2]} km`,w=14+t.length*9;pl+=`<g class="km-plate" transform="translate(${p.mx},${p.my})"><rect x="${-w/2}" y="-15" width="${w}" height="30" rx="7"/><text text-anchor="middle" y="6">${t}</text></g>`});
+ paths.forEach((p,i)=>{const t=grafo?`${G.E[i][2]}`:`${G.E[i][2]} km`,w=16+t.length*10.5;pl+=`<g class="km-plate" transform="translate(${p.mx},${p.my})"><rect x="${-w/2}" y="-16" width="${w}" height="32" rx="7"/><text text-anchor="middle" y="7">${t}</text></g>`});
  $('roads').innerHTML=r;$('plates').innerHTML=pl;
 }
 function signFor(s){
@@ -339,9 +339,9 @@ function signFor(s){
 }
 function fitView(){
  const svg=$('map'),w=svg.clientWidth,h=svg.clientHeight;if(!w||!h||!G)return;
- const xs=G.pos.map(p=>p[0]),ys=G.pos.map(p=>p[1]),pad=110;
- let x0=Math.min(...xs)-pad,x1=Math.max(...xs)+pad,y0=Math.min(...ys)-pad-60,y1=Math.max(...ys)+pad;
- if(!grafo)x1=Math.max(x1,990);
+ const xs=G.pos.map(p=>p[0]),ys=G.pos.map(p=>p[1]);
+ let x0=Math.min(...xs)-110,x1=Math.max(...xs)+110,y0=Math.min(...ys)-45,y1=Math.max(...ys)+115;
+ if(!grafo)x1=Math.max(x1,965);
  const a=w/h;let vw=x1-x0,vh=y1-y0;
  if(vw/vh<a){const nw=vh*a,ex=nw-vw,dir=ex*.85;x0-=dir;vw=nw}else{const nh=vw/a;y0-=(nh-vh)/2;vh=nh}
  svg.setAttribute('viewBox',`${x0} ${y0} ${vw} ${vh}`)}
@@ -354,12 +354,12 @@ function draw(animate){
  $('lookg').innerHTML=s.look>=0&&paths[s.look]?`<path class="look-anim" d="${paths[s.look].d}"/>`:'';
  let h='';
  G.pos.forEach(([x,y],i)=>{const ok=s.v[i],now=s.now===i,chg=s.chg.includes(i);
-  const up=1,lab=(grafo?i+' · ':'')+nm(i),w=26+lab.length*12.5,ly=y+48,dt=kmTxt(s.d[i]),dlab=dt==='?'?'?':dt+' km',dw=24+dlab.length*11;
+  const up=1,lab=(grafo?i+' · ':'')+nm(i),w=28+lab.length*14.5,ly=y+50,dt=kmTxt(s.d[i]),dlab=dt==='?'?'?':dt+' km',dw=26+dlab.length*12.5;
   h+=`<g>${now?`<circle class="pulse" cx="${x}" cy="${y}" r="22"/>`:''}
   <circle cx="${x}" cy="${y}" r="${grafo?28:20}" fill="${ok?'var(--green)':'#fff'}" stroke="${now?'var(--blue)':ok?'#fff':'#2b2140'}" stroke-width="${now?7:5}"/>
   ${grafo?`<text class="vnum" x="${x}" y="${y+8}" text-anchor="middle" fill="${ok?'#fff':'#2b2140'}">${i}</text>`:ok?`<path d="M${x-9} ${y} l6 7 l12 -14" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`:''}
-  <rect class="city-pill" x="${x-w/2}" y="${ly-17}" width="${w}" height="34" rx="17"/><text class="city-name" x="${x}" y="${ly+7}" text-anchor="middle">${esc(lab)}</text>
-  <rect x="${x-dw/2}" y="${ly+up*36-15}" width="${dw}" height="30" rx="15" fill="${chg?'var(--amber)':s.d[i]===INF?'#b9adc9':'var(--blue)'}"/><text class="dist-b" x="${x}" y="${ly+up*36+6}" text-anchor="middle">${dlab}</text></g>`});
+  <rect class="city-pill" x="${x-w/2}" y="${ly-19}" width="${w}" height="38" rx="19"/><text class="city-name" x="${x}" y="${ly+9}" text-anchor="middle">${esc(lab)}</text>
+  <rect x="${x-dw/2}" y="${ly+up*40-16}" width="${dw}" height="32" rx="16" fill="${chg?'var(--amber)':s.d[i]===INF?'#b9adc9':'var(--blue)'}"/><text class="dist-b" x="${x}" y="${ly+up*40+7}" text-anchor="middle">${dlab}</text></g>`});
  $('cities').innerHTML=h;$('placa').innerHTML=signFor(s);
  $('tb').innerHTML=G.names.map((c,i)=>`<tr class="${s.chg.includes(i)?'chg':''} ${s.now===i?'now':''}"><td>${i} ${esc(c)}</td><td class="n">${kmTxt(s.d[i])}</td><td>${s.a[i]}${s.a[i]>=0?' '+esc(nm(s.a[i]).split(' ')[0]):''}</td><td>${s.v[i]?'✅':'não'}</td></tr>`).join('');
  $('count').textContent=`passo ${k+1} de ${steps.length}`;$('back').disabled=k===0;$('next').disabled=k===steps.length-1;
