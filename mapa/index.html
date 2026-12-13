@@ -17,7 +17,9 @@
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Nunito,system-ui,sans-serif;overflow:hidden}
 .app{height:100vh;display:grid;grid-template-columns:minmax(0,42fr) minmax(0,58fr);gap:14px;padding:14px}
-@media(max-width:900px){body{overflow:auto}.app{height:auto;grid-template-columns:minmax(0,1fr)}.mapwrap{height:80vh}}
+.mapwrap{display:flex;flex-direction:column}.mapwrap #map{position:relative;inset:auto;flex:1;min-height:0}
+.barra{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;padding:8px 12px 12px}.barra .chips,.barra .ctl{position:static}.barra .chips{flex-direction:row;flex-wrap:wrap}.barra .ctl{max-width:100%}
+@media(max-width:900px){body{overflow:auto}.app{height:auto;grid-template-columns:minmax(0,1fr)}.mapwrap{height:80vh}.app.semcodigo{height:100vh}.semcodigo .mapwrap{height:auto;min-height:320px}}
 /* ---------- coluna esquerda ---------- */
 .semcodigo{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
 .semcodigo .left{display:contents}.semcodigo .editor{display:none}
@@ -160,6 +162,7 @@ textarea{width:100%;height:140px;font:500 13px 'JetBrains Mono',monospace;border
   </svg>
   <div class="banner k-inicio" id="banner"><div class="ic" id="bic">🚗</div><div><div class="t" id="btitle"></div><div class="s" id="bsay"></div></div></div>
   <div class="chip" id="leg" style="position:absolute;right:18px;top:150px">🕸️ vértice = cidade · aresta = estrada · peso = km</div><div class="placa" id="placa" aria-live="polite"></div><div class="toast" id="toast"></div>
+  <div class="barra">
   <div class="chips"><div class="chip">🚗 hodômetro <span class="odo" id="odo">000</span> km</div><div class="chip" id="count"></div></div>
   <div class="ctl" id="ctl">
    <button id="back" aria-label="Passo anterior">◀</button>
@@ -171,6 +174,7 @@ textarea{width:100%;height:140px;font:500 13px 'JetBrains Mono',monospace;border
    <button id="cbtn" aria-label="Mostrar ou esconder o painel de código (tecla K)">&lt;/&gt;</button>
    <button id="gbtn" aria-label="Ver como grafo (tecla G)">🕸️ Grafo</button>
    <button id="rec" aria-label="Modo gravação (esconde os botões; H mostra de novo)">🎬</button>
+  </div>
   </div>
 
  </section>
