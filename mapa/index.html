@@ -78,17 +78,12 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Nunito,system
 .grafo .km-plate rect{fill:#fff;stroke:#5b4f73}.grafo .km-plate text{fill:#2b2140}
 .vnum{font:900 24px Nunito,sans-serif}
 #leg{display:none}.grafo #leg{display:flex}
-.placa{position:absolute;left:18px;top:150px;background:var(--sign);color:#fff;border:4px solid #fff;outline:3px solid var(--sign);border-radius:16px;padding:10px 14px 8px;min-width:270px;box-shadow:0 10px 24px #2b214033;font:800 clamp(16px,1.35vw,22px)/1.3 Nunito,sans-serif;transition:opacity .3s}
+.placa{position:absolute;left:18px;top:18px;background:var(--sign);color:#fff;border:4px solid #fff;outline:3px solid var(--sign);border-radius:16px;padding:10px 14px 8px;min-width:270px;box-shadow:0 10px 24px #2b214033;font:800 clamp(16px,1.35vw,22px)/1.3 Nunito,sans-serif;transition:opacity .3s}
 .placa .h{font-size:.7em;letter-spacing:.08em;color:#bff5d4;font-weight:900;margin-bottom:4px}
 .placa .r{display:flex;justify-content:space-between;gap:24px;padding:3px 8px;border-radius:9px}
 .placa .r.on{background:#ffffff38}
 .placa .r.ok{opacity:.65}
 .placa:empty{opacity:0}
-.banner{position:absolute;left:18px;right:18px;top:18px;display:flex;align-items:center;gap:16px;padding:14px 20px;border-radius:22px;color:#fff;background:var(--pink);box-shadow:0 10px 24px #2b214033;transition:background .35s}
-.banner .ic{width:64px;height:64px;flex:none;border-radius:16px;background:#ffffff33;display:grid;place-items:center;font-size:38px}
-.banner .t{font:900 clamp(22px,2.3vw,36px)/1.1 Nunito,sans-serif}
-.banner .s{font:700 clamp(14px,1.2vw,19px)/1.3 Nunito,sans-serif;opacity:.95;margin-top:3px}
-.k-inicio{background:#8a5cf6}.k-escolhe{background:#2aa7f0}.k-confirma{background:#1aa260}.k-troca{background:#ff5fa2}.k-naotroca{background:#8d84a3}.k-olha{background:#2aa7f0}.k-fim{background:linear-gradient(90deg,#ff5fa2,#8a5cf6)}.k-erro{background:#e2445c}.k-info{background:#6b5d8a}
 .chips{position:absolute;left:18px;bottom:18px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
 .chip{background:#fff;border-radius:999px;padding:8px 16px;font:900 18px Nunito,sans-serif;box-shadow:0 6px 16px #2b214022;display:flex;gap:8px;align-items:center}
 .odo{font:700 22px 'JetBrains Mono',monospace;background:#2b2140;color:#ffd6e8;border-radius:8px;padding:0 8px;letter-spacing:.08em}
@@ -160,8 +155,7 @@ textarea{width:100%;height:140px;font:500 13px 'JetBrains Mono',monospace;border
    <g id="bg"></g><g id="roads"></g><g id="plates"></g><g id="cities"></g><g id="signs"></g>
    <g id="carpos"><g id="carflip"><use href="#car"/></g><rect x="-11" y="2" width="22" height="10" rx="3" fill="#fff"/><text x="0" y="10.5" text-anchor="middle" font-size="8.5" font-weight="900" fill="#d63a7e" font-family="Nunito,sans-serif">LUCI</text></g>
   </svg>
-  <div class="banner k-inicio" id="banner"><div class="ic" id="bic">🚗</div><div><div class="t" id="btitle"></div><div class="s" id="bsay"></div></div></div>
-  <div class="chip" id="leg" style="position:absolute;right:18px;top:150px">🕸️ vértice = cidade · aresta = estrada · peso = km</div><div class="placa" id="placa" aria-live="polite"></div><div class="toast" id="toast"></div>
+  <div class="chip" id="leg" style="position:absolute;right:18px;top:18px">🕸️ vértice = cidade · aresta = estrada · peso = km</div><div class="placa" id="placa" aria-live="polite"></div><div class="toast" id="toast"></div>
   <div class="barra">
   <div class="chips"><div class="chip">🚗 hodômetro <span class="odo" id="odo">000</span> km</div><div class="chip" id="count"></div></div>
   <div class="ctl" id="ctl">
@@ -357,10 +351,7 @@ function draw(animate){
   ${grafo?`<text class="vnum" x="${x}" y="${y+8}" text-anchor="middle" fill="${ok?'#fff':'#2b2140'}">${i}</text>`:ok?`<path d="M${x-9} ${y} l6 7 l12 -14" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`:''}
   <rect class="city-pill" x="${x-w/2}" y="${ly-17}" width="${w}" height="34" rx="17"/><text class="city-name" x="${x}" y="${ly+7}" text-anchor="middle">${esc(lab)}</text>
   <rect x="${x-dw/2}" y="${ly+up*36-15}" width="${dw}" height="30" rx="15" fill="${chg?'var(--amber)':s.d[i]===INF?'#b9adc9':'var(--blue)'}"/><text class="dist-b" x="${x}" y="${ly+up*36+6}" text-anchor="middle">${dlab}</text></g>`});
- $('cities').innerHTML=h;$('placa').innerHTML=signFor(s);const bb=$('banner');$('placa').style.top=(bb.offsetTop+bb.offsetHeight+14)+'px';
- const b=$('banner');b.className='banner k-'+s.kind;
- $('bic').textContent={inicio:'📒',escolhe:'🔎',confirma:'✅',olha:'🪧',troca:'✏️',naotroca:'🙅‍♀️',fim:'🏁',erro:'⚠️',info:'💬'}[s.kind]||'🚗';
- $('btitle').textContent=s.title;$('bsay').textContent=s.say;
+ $('cities').innerHTML=h;$('placa').innerHTML=signFor(s);
  $('tb').innerHTML=G.names.map((c,i)=>`<tr class="${s.chg.includes(i)?'chg':''} ${s.now===i?'now':''}"><td>${i} ${esc(c)}</td><td class="n">${kmTxt(s.d[i])}</td><td>${s.a[i]}${s.a[i]>=0?' '+esc(nm(s.a[i]).split(' ')[0]):''}</td><td>${s.v[i]?'✅':'não'}</td></tr>`).join('');
  $('count').textContent=`passo ${k+1} de ${steps.length}`;$('back').disabled=k===0;$('next').disabled=k===steps.length-1;
  drawCode(s);
