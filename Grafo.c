@@ -81,4 +81,43 @@ int removeAresta(Grafo* gr, int orig, int dest, int eh_digrafo){
         removeAresta(gr, dest, orig, 1);
     return 1;
 }
+// início do meu algoritmo
+//achar a menor distancia de condado até o CI testando as cidades
+void menorCaminho_Grafo(Grafo *gr, int origem, int *veio, float *km){
+
+    bool ok[gr->nro_vert];
+    int c;
+
+    for(c = 0; c < gr->nro_vert; c++){
+        km[c] = INF;
+        veio[c] = -1;
+        ok[c] = false;
+    }
+
+    km[origem] = 0;
+
+    for(int parada = 0; parada < gr->nro_vert; parada++){
+        int perto = -1;
+
+        for(c = 0; c < gr->nro_vert; c++){
+            if(ok[c] == false && (perto == -1 || km[c] < km[perto])){
+                perto = c;
+            }
+        }
+
+        ok[perto] = true;
+
+        for(int p = 0; p < gr->grau[perto]; p++){
+            
+            int viz = gr->arestas[perto][p];
+            float estrada = gr->pesos[perto][p];
+
+            if(km[perto] + estrada < km[viz]){
+                
+                km[viz] = km[perto] + estrada;
+                veio[viz] = perto;
+            }
+        }
+    }
+}
 
