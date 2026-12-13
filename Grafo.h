@@ -10,7 +10,7 @@ void   libera_Grafo(Grafo* gr);
 int    insereAresta(Grafo* gr, int orig, int dest, int eh_digrafo, float peso);
 int    removeAresta(Grafo* gr, int orig, int dest, int eh_digrafo);
 
-/* Dijkstra: implementado pela aluna */
+/* Dijkstra: implementado por mim */
 void menorCaminho_Grafo(Grafo *gr, int inicio, int *ant, float *dist);
 
 #endif
