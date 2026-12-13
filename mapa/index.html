@@ -19,6 +19,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Nunito,system
 .app{height:100vh;display:grid;grid-template-columns:minmax(0,42fr) minmax(0,58fr);gap:14px;padding:14px}
 @media(max-width:900px){body{overflow:auto}.app{height:auto;grid-template-columns:minmax(0,1fr)}.mapwrap{height:80vh}}
 /* ---------- coluna esquerda ---------- */
+.semcodigo{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+.semcodigo .left{display:contents}.semcodigo .editor{display:none}.semcodigo .mapwrap{order:-1}
+.semcodigo .note table{font-size:clamp(17px,2.2vh,24px);line-height:clamp(26px,3.4vh,36px)}
+.semcodigo .note{background-image:repeating-linear-gradient(#fffdf6 0 clamp(25px,3.3vh,35px),#d9e8ff clamp(25px,3.3vh,35px) clamp(26px,3.4vh,36px))}
 .left{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:14px;min-height:0}
 .editor{background:var(--code-bg);border-radius:22px;display:flex;flex-direction:column;min-height:0;overflow:hidden;box-shadow:0 10px 30px #2b214022}
 .tabs{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#211a35;color:var(--code-soft);font:700 14px 'JetBrains Mono',monospace}
@@ -86,10 +90,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Nunito,system
 .chips{position:absolute;left:18px;bottom:18px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
 .chip{background:#fff;border-radius:999px;padding:8px 16px;font:900 18px Nunito,sans-serif;box-shadow:0 6px 16px #2b214022;display:flex;gap:8px;align-items:center}
 .odo{font:700 22px 'JetBrains Mono',monospace;background:#2b2140;color:#ffd6e8;border-radius:8px;padding:0 8px;letter-spacing:.08em}
-.cam{position:absolute;right:18px;bottom:18px;width:clamp(150px,15vw,250px);aspect-ratio:1;border-radius:50%;border:6px solid #fff;outline:5px solid var(--pink);background:radial-gradient(circle at 50% 40%,#ffe3ef,#ffc2da);overflow:hidden;display:grid;place-items:center;text-align:center;color:#a0457a;font-weight:900;cursor:pointer;box-shadow:0 10px 24px #2b214033}
-.cam video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
-.cam span{padding:20px;font-size:15px}
-.ctl{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:6px;background:#ffffffee;padding:6px;border-radius:999px;box-shadow:0 8px 20px #2b214026;flex-wrap:wrap;justify-content:center;max-width:calc(100% - 2 * clamp(170px,17vw,280px))}
+.ctl{position:absolute;right:18px;bottom:18px;display:flex;gap:6px;background:#ffffffee;padding:6px;border-radius:999px;box-shadow:0 8px 20px #2b214026;flex-wrap:wrap;justify-content:center;max-width:calc(100% - 36px)}
 button,select{font:800 15px Nunito,sans-serif;min-height:42px;min-width:42px;padding:0 10px;border-radius:999px;border:0;background:#f6e9f1;color:var(--ink);cursor:pointer}
 button.go{background:var(--pink);color:#fff}
 button:disabled{opacity:.4;cursor:default}
@@ -127,7 +128,7 @@ textarea{width:100%;height:140px;font:500 13px 'JetBrains Mono',monospace;border
 </style>
 </head>
 <body>
-<div class="app" id="app">
+<div class="app semcodigo" id="app">
  <section class="left">
   <div class="editor">
    <div class="tabs"><span class="dots"><i></i><i></i><i></i></span><span class="tab" id="tabname">ideia.txt</span><span class="pill" id="status">DEMO</span></div>
@@ -136,7 +137,7 @@ textarea{width:100%;height:140px;font:500 13px 'JetBrains Mono',monospace;border
   </div>
   <div class="note">
    <h2>📒 caderninho da Luciana</h2>
-   <table><thead><tr><th>cidade</th><th>dist</th><th>ant</th><th>visitado</th></tr></thead><tbody id="tb"></tbody></table>
+   <table><thead><tr><th>cidade</th><th>km</th><th>veio de</th><th>ok</th></tr></thead><tbody id="tb"></tbody></table>
   </div>
  </section>
  <section class="mapwrap" id="mapwrap">
@@ -167,10 +168,11 @@ textarea{width:100%;height:140px;font:500 13px 'JetBrains Mono',monospace;border
    <button id="reset" aria-label="Recomeçar">↺</button>
    <select id="src" aria-label="De onde vêm os passos"><option value="demo">Demo</option><option value="prog">Meu programa</option></select>
    <button id="cfg" aria-label="Ajustes">⚙️</button>
+   <button id="cbtn" aria-label="Mostrar ou esconder o painel de código (tecla K)">&lt;/&gt;</button>
    <button id="gbtn" aria-label="Ver como grafo (tecla G)">🕸️ Grafo</button>
    <button id="rec" aria-label="Modo gravação (esconde os botões; H mostra de novo)">🎬</button>
   </div>
-  <div class="cam" id="cam" title="Clique para ligar a câmera"><span>🎥<br>sua câmera aqui<br><small>(clique para ligar)</small></span></div>
+
  </section>
 </div>
 
@@ -207,7 +209,7 @@ textarea{width:100%;height:140px;font:500 13px 'JetBrains Mono',monospace;border
  <textarea id="tlog" spellcheck="false"></textarea>
  <div class="fl">Entrada (exemplo.txt) <input type="file" id="fin" accept=".txt"></div>
  <textarea id="tin" spellcheck="false"></textarea>
- <div class="fl"><button class="go" id="apply">Aplicar</button><button id="close">Fechar</button><span class="small">Teclas: ← → passos · espaço tocar · G grafo/mapa · H botões · C capa · I ideia</span></div>
+ <div class="fl"><button class="go" id="apply">Aplicar</button><button id="close">Fechar</button><span class="small">Teclas: K painel de código · ← → passos · espaço tocar · G grafo/mapa · H botões · C capa · I ideia</span></div>
 </dialog>
 
 <script>
@@ -220,7 +222,7 @@ const PRETTY={itambe:'Itambé',pedras_de_fogo:'Pedras de Fogo',ci:'CI · UFPB'};
 const DEFAULT_IN='5 6 0\nCondado Goiana Itambe Pedras_de_Fogo CI\n0 1 20\n0 2 15\n2 1 25\n2 3 5\n1 4 60\n3 4 55\n0\n';
 const PSEUDO=['// A ideia, em português (o código C entra aqui)','Parte A: caderninho em branco','  dist = ?, ant = -1, visitado = não','  dist[origem] = 0','Parte B: repete uma vez por cidade','  1. escolher a aberta mais perto','  2. confirmar ✅ (visitado = sim)','  3. olhar as placas das vizinhas','     se dist[aqui] + km < dist[vizinha]','        troca dist e ant  (relaxar)','Fim: ler o ant de trás pra frente'];
 
-let G,src='demo',code='',log='',entrada=DEFAULT_IN,steps=[],k=0,dest=0,timer=null,live=false,parsedLog=null;
+let dbg='',debugMode=false,G,src='demo',code='',log='',entrada=DEFAULT_IN,steps=[],k=0,dest=0,timer=null,live=false,parsedLog=null;
 let grafo=false,carAt=0,odoShown=0,anim=0,paths=[];
 
 /* ---------- entrada ---------- */
@@ -301,7 +303,7 @@ function buildProg(){
   S.push({d,a,v,now,look,chg,car,route:[],line:p.linha,kind,title,say});prev=p;
  }
  if(!S.length)return [{d:Array(G.n).fill(INF),a:Array(G.n).fill(-1),v:Array(G.n).fill(false),now:-1,look:-1,chg:[],car,route:[],line:-1,kind:'info',title:'Nenhum passo ainda',say:'Coloque CADERNINHO("acao", cidade) no seu código e compile com -DMAPA.'}];
- addFinal(S);
+ if(!debugMode||(S.length&&S[S.length-1].v.every(Boolean)))addFinal(S);
  if(err.length)S.push(Object.assign({},S[S.length-1],{kind:'erro',title:'Ops! Erro no programa',say:err[0],final:false,route:[]}));
  return S;
 }
@@ -434,7 +436,7 @@ function rebuild(keep){
  if(dest>=G.n||dest<0||!keep)dest=G.n-1;
  if(src==='prog'){parsedLog=parseLog(log);steps=buildProg()}else{parsedLog=null;steps=buildDemo()}
  drawStatic();k=keep?Math.min(k,steps.length-1):0;if(!keep)stop();carAt=steps[k].car;draw(false);fillCfg();
- $('status').textContent=src==='demo'?'DEMO':live?'🟢 ao vivo':'📄 do arquivo';
+ $('status').textContent=src==='demo'?'DEMO':debugMode?'🐞 passo a passo':live?'🟢 ao vivo':'📄 do arquivo';
  $('status').className='pill '+(src==='demo'?'':parsedLog&&parsedLog.err.length?'err':live?'live':'file');
  if(src!=='demo'&&parsedLog&&parsedLog.err.length)$('status').textContent='🔴 erro';
 }
@@ -443,7 +445,8 @@ function stop(){clearInterval(timer);timer=null;$('play').textContent='▶ Tocar
 function play(){if(timer){stop();return}if(k===steps.length-1){k=0;draw(false)}$('play').textContent='⏸ Pausar';timer=setInterval(()=>{if(k<steps.length-1)go(1);else stop()},+$('speed').value)}
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1800)}
 $('next').onclick=()=>go(1);$('back').onclick=()=>go(-1);$('play').onclick=play;$('reset').onclick=()=>{stop();k=0;draw(false)};
-$('src').onchange=e=>{src=e.target.value;if(src==='prog'&&!log&&!live){$('dlg').showModal();toast('cole ou abra a saída do seu programa')}rebuild(false)};
+$('src').onchange=e=>{src=e.target.value;if(debugMode){debugMode=false;log=''}if(src==='prog'&&!log&&!live){$('dlg').showModal();toast('cole ou abra a saída do seu programa')}rebuild(false)};
+$('cbtn').onclick=()=>{$('app').classList.toggle('semcodigo');draw(false)};
 $('gbtn').onclick=()=>{grafo=!grafo;drawStatic();draw(false)};
 $('rec').onclick=()=>{$('app').classList.add('rec');toast('modo gravação: aperte H para os botões voltarem')};
 $('cfg').onclick=()=>{fillCfg();$('tcode').value=code;$('tlog').value=log;$('tin').value=entrada;$('dlg').showModal()};
@@ -461,11 +464,10 @@ function setEntradaFromG(){entrada=`${G.n} ${G.E.length} ${G.dg?1:0}\n${entrada.
 $('edit').addEventListener('change',e=>{const i=+e.target.dataset.i,v=parseFloat(e.target.value);if(!isNaN(v)&&v>=0){G.E[i][2]=v;setEntradaFromG();rebuild(false)}});
 $('orig').onchange=e=>{G.origem=+e.target.value;setEntradaFromG();if(src==='prog')toast('no modo programa, a origem vem da entrada do seu programa');rebuild(false)};
 $('dest').onchange=e=>{dest=+e.target.value;const kk=k;rebuild(true);k=Math.min(kk,steps.length-1);draw(false)};
-$('cam').onclick=async()=>{if($('cam').querySelector('video'))return;try{const st=await navigator.mediaDevices.getUserMedia({video:true,audio:false});const v=document.createElement('video');v.autoplay=true;v.muted=true;v.playsInline=true;v.srcObject=st;$('cam').innerHTML='';$('cam').appendChild(v)}catch(e){toast('câmera bloqueada aqui: abra o arquivo no navegador ou use o OBS')}};
 document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||$('dlg').open)return;
  const K=e.key.toLowerCase();
  if(e.key==='ArrowRight')go(1);else if(e.key==='ArrowLeft')go(-1);else if(e.key===' '){e.preventDefault();play()}
- else if(K==='g')$('gbtn').click();else if(K==='h')$('app').classList.toggle('rec');else if(K==='c'){$('capa').classList.toggle('on');$('ideia').classList.remove('on')}else if(K==='i'){$('ideia').classList.toggle('on');$('capa').classList.remove('on')}
+ else if(K==='k')$('cbtn').click();else if(K==='g')$('gbtn').click();else if(K==='h')$('app').classList.toggle('rec');else if(K==='c'){$('capa').classList.toggle('on');$('ideia').classList.remove('on')}else if(K==='i'){$('ideia').classList.toggle('on');$('capa').classList.remove('on')}
  else if(e.key==='Escape'){$('capa').classList.remove('on');$('ideia').classList.remove('on')}});
 ['capa','ideia'].forEach(id=>$(id).onclick=()=>$(id).classList.remove('on'));
 
@@ -475,9 +477,17 @@ async function poll(){
  const get=async u=>{const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw 0;return r.text()};
  try{const [l,c,i]=await Promise.all([get('passos.txt'),get('../Grafo.c'),get('entrada_atual.txt')]);
   const first=!live;live=true;
-  if(l!==log||c!==code||i!==entrada){const had=!!log;log=l;code=c;entrada=i;if(first){src='prog';$('src').value='prog'}if(src==='prog'){rebuild(had);if(had)toast('código atualizado ✨')}}
+  let d='';try{d=await get('passos_debug.txt')}catch(e){}
+  if(first){dbg=d}  /* o que ja estava no arquivo e de uma depuracao antiga: ignora */
+  if(d&&d!==dbg){
+   /* depurador do VS Code: o programa escreveu um passo novo -> o mapa vai junto */
+   const novo=dbg===''||!d.startsWith(dbg);dbg=d;code=c;entrada=i;log=d;debugMode=true;src='prog';$('src').value='prog';
+   const old=k;rebuild(true);k=steps.length-1;
+   if(!novo&&k>old)draw(true);else{carAt=steps[k].car;draw(false)}
+   if(novo)toast('🐞 acompanhando o depurador');
+  } else if(!debugMode&&(l!==log||c!==code||i!==entrada)){const had=!!log;log=l;code=c;entrada=i;if(first){src='prog';$('src').value='prog'}if(src==='prog'){rebuild(had);if(had)toast('código atualizado ✨')}}
  }catch(e){live=false}
- setTimeout(poll,900);
+ setTimeout(poll,500);
 }
 const q=new URLSearchParams(location.search);if(q.has('gravar'))$('app').classList.add('rec');
 rebuild(false);poll();
