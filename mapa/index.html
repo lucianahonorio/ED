@@ -19,8 +19,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Nunito,system
 .app{height:100vh;display:grid;grid-template-columns:minmax(0,42fr) minmax(0,58fr);gap:14px;padding:14px}
 @media(max-width:900px){body{overflow:auto}.app{height:auto;grid-template-columns:minmax(0,1fr)}.mapwrap{height:80vh}}
 /* ---------- coluna esquerda ---------- */
-.semcodigo{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
-.semcodigo .left{display:contents}.semcodigo .editor{display:none}.semcodigo .mapwrap{order:-1}
+.semcodigo{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+.semcodigo .left{display:contents}.semcodigo .editor{display:none}
 .semcodigo .note table{font-size:clamp(17px,2.2vh,24px);line-height:clamp(26px,3.4vh,36px)}
 .semcodigo .note{background-image:repeating-linear-gradient(#fffdf6 0 clamp(25px,3.3vh,35px),#d9e8ff clamp(25px,3.3vh,35px) clamp(26px,3.4vh,36px))}
 .left{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:14px;min-height:0}
