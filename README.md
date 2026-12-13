@@ -90,7 +90,7 @@ vizinhas soma O(E) no total, e E ≤ V².
 ## Mapa animado (opcional, usado no vídeo)
 
 O mapa em `mapa/index.html` desenha a viagem passo a passo a partir da saída do
-programa. Para isso, a função do Dijkstra chama `CADERNINHO("acao", cidade)`
+programa. Para isso, a função do Dijkstra chama `CADERNINHO("acao", cidade, km, veio, ok)`
 nos pontos que quero mostrar. Sem a opção `-DMAPA` essas chamadas não fazem
 nada, então o programa normal não muda.
 
