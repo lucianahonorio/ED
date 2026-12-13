@@ -1,6 +1,6 @@
 /* TAD Grafo (lista de adjacencia em vetores).
    cria_Grafo, libera_Grafo, insereAresta e removeAresta reaproveitados
-   da Aula 12 (Prof. Daniel Faustino) / Backes. menorCaminho_Grafo: autoria da aluna. */
+   da Aula 12 (Prof. Daniel Faustino) / Backes. menorCaminho_Grafo: autoria minha. */
 #include <stdlib.h>
 #include <stdbool.h>
 #include "Grafo.h"
