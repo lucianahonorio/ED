@@ -4,7 +4,7 @@
 - **Matrícula:** 20250113940
 - **Disciplina:** Estrutura de Dados I (2026.2), UFPB, Prof. Daniel Faustino Lacerda de Souza
 - **Algoritmo:** 9. Dijkstra
-- **Vídeo:** (link do vídeo aqui)
+- **Vídeo:** https://youtu.be/87uDfabvBm4
 
 O programa lê um grafo com pesos (km, sempre ≥ 0) e uma cidade de origem, e
 mostra a menor distância e o caminho até cada cidade.
